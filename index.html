@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gambler's Ruin — a random-walk bench</title>
-<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, in a contour-map paper style.">
+<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, plus a second tab on linear second-order recurrence relations with beads on a string, characteristic roots, a shooting demo and a logistic phase map, in a contour-map paper style.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nihilisticiconoclast/cuddly-lamp@main/assets/tokens.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -15,8 +15,8 @@
         --hair:color-mix(in srgb,var(--contour) 38%,transparent)}
   body{background:var(--paper);color:var(--ink);font-family:var(--font-body);margin:0}
   .page{max-width:1720px;margin:0 auto;padding:clamp(18px,3vw,52px)}
-  .page > section, .page > header, .page > footer{position:relative;background:var(--paper)}
-  .mast{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:end;padding-bottom:1.6rem;border-bottom:1px solid var(--hair)}
+  .page section, .page header, .page footer{position:relative;background:var(--paper)}
+  .mast{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:end;padding-bottom:.4rem}
   .mast h1{margin-bottom:.3em}
   .mast .sig{margin-bottom:1.2rem}
   .mast .lede{max-width:62ch}
@@ -103,6 +103,29 @@
   table.mini th:first-child,table.mini td:first-child{text-align:left}
   table.mini th{font-family:var(--font-body);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--contour);font-weight:600}
 
+  .tabs{display:flex;gap:2.2rem;margin:1rem 0 0;border-bottom:1px solid var(--hair)}
+  .tabs a{font-family:var(--font-display);font-weight:560;font-size:1.3rem;color:var(--contour);text-decoration:none;padding:.5rem 0 .65rem;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs a:hover{color:var(--ink)}
+  .tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+  [hidden]{display:none!important}
+  .rhero > *, .duo > *, .twin > *, .gallery > *, .bench > *, .mast > *{min-width:0}
+  .tex{max-width:100%;position:relative}
+  .rhero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:start;margin-top:2rem}
+  @media (max-width:1000px){.rhero{grid-template-columns:1fr}}
+  .rhero h2{font-size:var(--step-3,2.4rem)}
+  .ctlbar{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--hair)}
+  .ctlbar label{display:block;font-size:.92rem;margin:0 0 .2rem}
+  .rsec{margin-top:2.6rem;padding-top:1.8rem;border-top:1px solid var(--hair)}
+  .duo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(22px,3vw,56px);align-items:start}
+  @media (max-width:1050px){.duo{grid-template-columns:1fr}}
+  .duo p{max-width:none}
+  .rsec h3{font-size:1.6rem;margin-bottom:.5rem}
+  #cString{height:420px} #cChar,#cBlocks{height:270px} #cShoot{height:320px} #cMap{height:560px;margin-top:1.4rem} #cCollapse,#cRace{height:300px}
+  .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem;margin-top:.8rem}
+  @media (max-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .gallery figure{margin:0} .gallery canvas{height:130px} .gallery .caption{margin-top:.4rem}
+  .statpanel label{display:block;font-size:.92rem;margin:.7rem 0 .15rem}
+  .bigstat{font-family:var(--font-display);font-weight:560;font-size:clamp(3.2rem,6vw,5.6rem);line-height:1;color:var(--ink);margin:.2rem 0 .4rem}
   footer{margin-top:3rem;padding-top:1.4rem;border-top:1px solid var(--hair);display:flex;gap:1.4rem;align-items:center;font-family:var(--font-data);font-size:.8rem;color:var(--contour)}
   footer .sig{width:64px}
 </style>
@@ -125,6 +148,9 @@
   </div>
 </header>
 
+<nav class="tabs" aria-label="Views"><a href="#bench" data-tab="bench" aria-current="page">The bench</a><a href="#recurrence" data-tab="recurrence">The recurrence</a></nav>
+
+<div id="tab-bench">
 <section class="bench">
   <aside class="ctl" aria-label="Controls">
     <h4>The game</h4>
@@ -305,6 +331,155 @@
     <div class="live" id="live08"></div>
   </article>
 </section>
+</div><!-- /tab-bench -->
+
+<div id="tab-recurrence" hidden>
+
+<section class="rhero">
+  <div>
+    <p class="eyebrow">Linear second-order recurrence relations</p>
+    <h2>Every point is the average of its neighbours</h2>
+    <p class="lede">Every exact number on the bench comes from one kind of equation. It looks innocent: the value at one place is a weighted average of the values one step either side. But it decides why a fair game's ruin probability is a straight line, why its expected length is a parabola, and why a 49% coin, which feels almost fair, ruins you 98 times in a hundred.</p>
+  </div>
+  <div>
+    <div class="tex" data-tex="u_i \;=\; q\,u_{i-1} \;+\; p\,u_{i+1} \;+\; c"></div>
+    <p class="caption">Second order: each value is tied to neighbours two steps apart, from i − 1 to i + 1. Linear: the u's are only scaled and added, never squared or multiplied together. c is the load: 0 for a probability, 1 for an expected number of bets.</p>
+    <div class="ctlbar">
+      <label for="rp">The coin: player 1 wins a bet with p</label>
+      <div class="row"><input id="rp" type="range" min="0.3" max="0.7" step="0.005"><input id="rpN" type="number" min="0.3" max="0.7" step="0.005"></div>
+      <p class="readline" id="rpLine"></p>
+    </div>
+  </div>
+</section>
+
+<section class="rsec duo">
+  <div>
+    <canvas id="cString" aria-label="Beads on a string relaxing to the solution of the recurrence"></canvas>
+    <div class="btns">
+      <button class="btn btn--ink" id="rPlay">Pause</button>
+      <button class="btn" id="rStep">One sweep</button>
+      <button class="btn" id="rFlat">Start flat</button>
+      <button class="btn" id="rScr">Scramble</button>
+      <span class="chk" style="margin:0 0 0 .6rem"><input type="radio" name="rmode" id="rmRuin" value="ruin" checked><label for="rmRuin" style="margin:0">Chance of ruin</label></span>
+      <span class="chk" style="margin:0"><input type="radio" name="rmode" id="rmDur" value="dur"><label for="rmDur" style="margin:0">Expected bets left</label></span>
+    </div>
+    <div class="twin">
+      <div><label for="rb">Beads, a + 1 (pot £a)</label><div class="row"><input id="rb" type="range" min="4" max="60" step="1"><span class="readline" id="rbL" style="margin:0"></span></div></div>
+      <div><label for="rsp">Sweeps per frame</label><div class="row"><input id="rsp" type="range" min="0" max="100" step="1" value="25"><span class="readline" id="rspL" style="margin:0"></span></div></div>
+    </div>
+    <div class="live" id="stringLive"></div>
+  </div>
+  <div>
+    <p class="eyebrow">The rule</p>
+    <h3>Beads on a string</h3>
+    <p>Here are <var>a</var> + 1 beads on a string. Both ends are pinned. Bead 0 sits at 1, because a player holding £0 is certainly ruined. Bead <var>a</var> sits at 0, because a player holding the whole pot cannot be. Every other bead obeys one local rule, the first-step equation from the bench:</p>
+    <div class="tex" data-tex="\theta_i = q\,\theta_{i-1} + p\,\theta_{i+1}."></div>
+    <p>That is the whole of a linear second-order recurrence: a rule linking each value to its neighbours, plus enough fixed values to pin it down.</p>
+    <p><strong>Hover over a bead.</strong> The dashed chord joins its two neighbours, and the teal mark sits a fraction <var>p</var> of the way along it. The height of that mark is <var>q</var> × left + <var>p</var> × right, which is exactly where the rule wants the bead to be. When <var>p</var> = ½ the mark sits at the middle of the chord, directly above the bead, so every bead lies on the line through its neighbours and the string is straight. Bias the coin and the mark slides sideways. Each bead then sits a little above or below its own chord, and the string bends.</p>
+    <p><strong>Press Start flat.</strong> Each sweep moves every bead to where its neighbours currently say it should be. Starting flat gives this a meaning: after <var>k</var> sweeps, bead <var>i</var>'s height is exactly the chance of being ruined within <var>k</var> bets, starting from £<var>i</var>. The settling string is the game being played from every starting point at once.</p>
+    <p>It settles slowly. The most stubborn error shrinks by a factor λ = 2√(<var>pq</var>) cos(π/<var>a</var>) per sweep. That is the same λ that sets how long the longest games last on the bench, so it takes of the order of <var>a</var>² sweeps. News of the pins spreads along the string diffusively, just as the walk spreads: the 10,000 again.</p>
+  </div>
+</section>
+
+<section class="rsec">
+  <div class="duo">
+    <div>
+      <div class="twin"><canvas id="cChar" aria-label="The auxiliary quadratic and its two roots"></canvas><canvas id="cBlocks" aria-label="The two building blocks and their blend"></canvas></div>
+      <div class="tex" id="texBlend"></div>
+    </div>
+    <div>
+      <p class="eyebrow">The guess</p>
+      <h3>Try a geometric sequence</h3>
+      <p>The rule is local, but we want a formula. The trick is to guess a geometric sequence, u<sub>i</sub> = λ<sup>i</sup>, and ask which λ make it obey the rule. Substitute and divide by λ<sup>i−1</sup>:</p>
+      <div class="tex" data-tex="p\lambda^2 - \lambda + q = 0 \;\Longrightarrow\; (\lambda - 1)(p\lambda - q) = 0."></div>
+      <p>There are always two roots, 1 and ρ = <var>q</var>/<var>p</var>, and so two building blocks: the constant 1 and the geometric ρ<sup>i</sup>. Because the rule is linear, any blend <var>A</var> + <var>B</var>ρ<sup>i</sup> also obeys it. The two pins then fix <var>A</var> and <var>B</var>. That is why a second-order recurrence needs exactly two conditions: two roots, two unknown constants.</p>
+      <p>Left: the quadratic crosses zero at its two roots. Right: the two building blocks, rescaled to fit, and the one blend that meets both pins. Slide <var>p</var> to ½ and the roots collide. There is then only one geometric sequence, the constant, and the second building block becomes <var>i</var> itself. A blend of 1 and <var>i</var> is a straight line, which is why the fair game's ruin probability is a straight line.</p>
+    </div>
+  </div>
+  <h4 style="margin-top:2rem">Same equation, other costumes</h4>
+  <p style="max-width:none">The roots are the sequence's DNA. A root bigger than 1 grows, a root smaller than 1 decays, a negative root flips sign, and a complex pair of roots spins, which gives a cycle. The same algebra gives Fibonacci its golden ratio. It also decides whether an AR(2) time series is stationary (both characteristic roots inside the unit circle) and whether it shows pseudo-cycles (complex roots).</p>
+  <div class="gallery">
+    <figure><canvas id="g1"></canvas><figcaption class="caption">Fibonacci, u<sub>n+1</sub> = u<sub>n</sub> + u<sub>n−1</sub>. Roots 1.618 and −0.618: the bigger root wins, so successive ratios tend to the golden ratio.</figcaption></figure>
+    <figure><canvas id="g2"></canvas><figcaption class="caption">AR(2), x<sub>t</sub> = 1.6x<sub>t−1</sub> − 0.9x<sub>t−2</sub>. Complex roots of size 0.95 at ±32.5°: a damped cycle about every 11 steps.</figcaption></figure>
+    <figure><canvas id="g3"></canvas><figcaption class="caption">Fair ruin, θ<sub>i</sub> = ½θ<sub>i−1</sub> + ½θ<sub>i+1</sub>. A double root at 1: the building blocks are 1 and i, so the solution is a straight line.</figcaption></figure>
+    <figure><canvas id="g4"></canvas><figcaption class="caption">Fair duration, D<sub>i</sub> = 1 + ½D<sub>i−1</sub> + ½D<sub>i+1</sub>. The +1 load bends the straight line into the parabola i(a − i).</figcaption></figure>
+  </div>
+</section>
+
+<section class="rsec duo">
+  <div>
+    <canvas id="cShoot" aria-label="Marching the recurrence from one end to try to hit the far pin"></canvas>
+    <div class="row" style="grid-template-columns:minmax(0,1fr) 110px;margin-top:.6rem"><input id="sU" type="range" min="0" max="1" step="0.0005"><input id="sUN" type="number" min="0" max="1" step="0.0005"></div>
+    <div class="btns"><button class="btn small" id="sMinus">−0.001</button><button class="btn small" id="sPlus">+0.001</button><button class="btn small" id="sAim">Aim exactly</button></div>
+    <div class="live" id="shootLive"></div>
+  </div>
+  <div>
+    <p class="eyebrow">Why both ends</p>
+    <h3>Try firing from one end</h3>
+    <p>Fibonacci is an <em>initial-value</em> problem: give it two starting values and march forward. The gambler's ruin is a <em>boundary-value</em> problem, with one condition at each end. You can still march it. Pick bead 1's height with the slider, rearrange the rule to u<sub>i+1</sub> = (u<sub>i</sub> − q·u<sub>i−1</sub>)/p, and every later bead is then forced. Exactly one launch value lands on the far pin at 0.</p>
+    <p>Notice how unforgiving it is. The marched sequence is a blend of the same two building blocks, so any error in the launch is carried along by ρ<sup>i</sup>. With the coin against player 1, ρ &gt; 1 and the error grows geometrically. A miss of a thousandth at bead 1 becomes a miss of (1 − ρ<sup>a</sup>)/(1 − ρ) thousandths at the far end. Pinning both ends tames the growing root; marching from one end unleashes it. The same fact is why numerical analysts solve boundary-value problems as a linear system, not by marching.</p>
+  </div>
+</section>
+
+<section class="rsec">
+  <p class="eyebrow">The revelation</p>
+  <h2>Why a 49% coin loses 98% of the time</h2>
+  <div class="duo">
+    <div>
+      <p class="lede" style="max-width:none">Put player 1 in the middle of the pot, with £<var>a</var>/2 each. The ruin formula then collapses into something you have met before:</p>
+      <div class="tex" data-tex="\Pr(\text{P1 wins}) = \frac{1-\rho^{a/2}}{1-\rho^{a}} = \frac{1}{1+\rho^{a/2}} = \frac{1}{1+e^{z}}, \qquad z = \frac{a}{2}\,\ln\rho ."></div>
+      <p>That is the logistic curve. The bias of each bet (ln ρ) and the distance to the wall (<var>a</var>/2) matter only through their product <var>z</var>. A per-bet edge that looks tiny gets multiplied by the distance, because the second root compounds: ρ<sup>a/2</sup> is one factor of ρ for every pound between player 1 and the wall.</p>
+      <p>With <var>p</var> = 0.49, ln ρ = ln(51/49) ≈ 0.040. In a £20 pot, <var>z</var> = 10 × 0.04 = 0.4 and player 1 wins 40% of the time: it still feels like a coin toss. In a £200 pot, <var>z</var> = 100 × 0.04 = 4, and player 1 wins 1/(1 + e⁴) ≈ 1.8% of the time. The coin did not change. The distance did.</p>
+    </div>
+    <div class="statpanel">
+      <p class="caption">Player 1 wins from the middle</p>
+      <div class="bigstat" id="vBig">1.8%</div>
+      <div class="live" id="vLive"></div>
+      <label for="vP">Coin, p</label>
+      <div class="row"><input id="vP" type="range" min="0.4" max="0.6" step="0.001"><input id="vPN" type="number" min="0.4" max="0.6" step="0.001"></div>
+      <label for="vA">Total pot, a (£)</label>
+      <div class="row"><input id="vA" type="range" min="0" max="1000" step="1"><input id="vAN" type="number" min="2" max="2000" step="2"></div>
+      <div class="btns">
+        <button class="btn small" data-v="0.49,20">p = 0.49, £20</button>
+        <button class="btn small" data-v="0.49,200">p = 0.49, £200</button>
+        <button class="btn small" data-v="0.486486,200">Roulette, £200</button>
+        <button class="btn small" data-v="0.499,2000">p = 0.499, £2,000</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="cMap" aria-label="Map of the chance player 1 wins from the middle, by coin and pot size, with contour lines"></canvas>
+  <p class="caption" style="max-width:none">The map: every coin from 40% to 60%, against every pot from £2 to £2,000 on a log scale. The shading is the chance player 1 wins from the middle: teal where they are doomed, amber where they are safe. Each contour is a level set of <var>z</var>, so each traces a curve along which <var>a</var> × ln ρ stays constant. Near the bottom, in small pots, the contours fan wide and almost any coin plays like a coin toss: luck rules. Higher up they crowd against the fair line, and even a sliver of an edge decides the game.</p>
+  <div class="twin" style="margin-top:1.8rem;gap:clamp(20px,3vw,48px)">
+    <div>
+      <h4>Eighty games, one curve</h4>
+      <canvas id="cCollapse" aria-label="Exact win probabilities for random coins and pots all lying on one logistic curve"></canvas>
+      <p class="caption">Eighty random coins and pots, each computed exactly, all land on the single curve 1/(1 + e<sup>z</sup>). Physicists call this a data collapse. It is the same S-curve as logistic regression and as the Elo rating system, where the chance one player beats another is 1/(1 + 10<sup>−Δ/400</sup>) for a rating gap Δ. In this picture, a 400-point Elo gap corresponds to <var>z</var> = ln 10 ≈ 2.3.</p>
+    </div>
+    <div>
+      <h4>The race between luck and edge</h4>
+      <canvas id="cRace" aria-label="Spread growing like the square root of n against drift growing like n"></canvas>
+      <p class="caption" id="raceCap"></p>
+    </div>
+  </div>
+  <p style="max-width:none;margin-top:1.4rem">There is a natural length scale hiding in this: ℓ = 1/ln ρ, which is roughly 1/(2|<var>p</var> − <var>q</var>|) pounds. For <var>p</var> = 0.49, ℓ ≈ £25. A pot much smaller than ℓ plays like a fair game; a pot much larger is settled by the edge. A casino's bankroll is vast compared with ℓ for any of its games, which is the whole business model.</p>
+</section>
+
+<section class="rsec duo">
+  <div>
+    <div class="tex" data-tex="D_i = 1 + q\,D_{i-1} + p\,D_{i+1},\qquad D_0 = D_a = 0"></div>
+    <div class="tex" data-tex="p=q=\tfrac12:\quad D_{i+1} - 2D_i + D_{i-1} = -2 \;\Longrightarrow\; D_i = i\,(a-i)"></div>
+    <div class="tex" data-tex="p \neq q:\quad D_i = \underbrace{\frac{i}{q-p}}_{\text{the drift alone}} \;-\; \frac{a}{q-p}\cdot\underbrace{\frac{1-\rho^{\,i}}{1-\rho^{\,a}}}_{\text{building blocks}}"></div>
+  </div>
+  <div>
+    <p class="eyebrow">The load</p>
+    <h3>Back to 10,000</h3>
+    <p>Give every bead a weight of 1: switch the string above to <strong>Expected bets left</strong>. The rule gains a constant term, because every bet costs one bet, and both ends are now pinned at 0. In the fair case the rule says the second difference is the same everywhere, which is the discrete version of a curve with constant curvature. The only such sequence through both pins is the parabola <var>i</var>(<var>a</var> − <var>i</var>).</p>
+    <p>A uniformly loaded cable hangs in a parabola: that is why the main cable of a suspension bridge, carrying a level deck, is a parabola rather than a catenary. The expected length of the game has the shape of a bridge cable, and from the middle of a £200 pot its deepest point is 100 × 100 = 10,000 bets.</p>
+    <p>With a bias, the load is shared with the drift. The answer is a particular solution, the straight ramp <var>i</var>/(<var>q</var> − <var>p</var>), which is how long the drift alone would take to carry player 1 down to £0. The same two building blocks then bend that ramp to meet the far pin. That is the general recipe for every linear recurrence: one particular solution, plus a blend of the building blocks chosen to fit the conditions.</p>
+  </div>
+</section>
+
+</div><!-- /tab-recurrence -->
 
 <footer>
   <span class="sig" id="sig2"></span>
@@ -621,6 +796,7 @@ function drawPath(ctx, arr, len, H, x0, iw, yOf){
   ctx.stroke();
 }
 function drawField(){
+  if(!benchVisible()) return;
   const cv=$('field'); const {ctx,w,h}=setup(cv);
   const a=X.a, H=X.H, L=58, R=S.heat==='cond'?78:16, band=40, gap=6, T0=8;
   const iw=w-L-R, fT=T0+band+gap, fH=h-fT-gap-band-30, fB=fT+fH;
@@ -892,7 +1068,8 @@ function drawQsd(){
 }
 
 /* ---------- orchestration ---------- */
-function renderAll(){ drawField(); renderReadouts(); drawWin(); drawDur(); drawHist(); renderNuggets(); drawMart(); }
+function benchVisible(){ const t=$('tab-bench'); return !t || !t.hidden; }
+function renderAll(){ if(!benchVisible()) { renderReadouts(); renderNuggets(); return; } drawField(); renderReadouts(); drawWin(); drawDur(); drawHist(); renderNuggets(); drawMart(); }
 function syncInputs(){
   $('pR').value=S.p; $('pN').value=+S.p.toFixed(4); $('qR').value=S.q; $('qN').value=+S.q.toFixed(4);
   $('aR').value=S.a; $('aN').value=S.a; $('jR').max=S.a-1; $('jN').max=S.a-1; $('jR').value=S.j; $('jN').value=S.j;
@@ -947,10 +1124,340 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click'
 let rz=null; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(renderAll,120); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(X) renderAll(); });
 
-// expose for testing
+// expose for testing and for the second tab
+window.RUIN_H={setup,axes,line,niceTicks,tickLabel,fp,fe,fn,tex,C,MONO,winProb,ruinProb,closedMean};
+window.__ruinRender=()=>{ if(X) renderAll(); };
 window.__ruin={S,get X(){return X},get SIM(){return SIM},winProb,ruinProb,closedMean,condMeanWin,boldProb};
 changed();
 })();
+</script>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const Hh = window.RUIN_H;
+
+/* ---------- tabs (hash routed: #bench, #recurrence) ---------- */
+let first2 = true;
+function showTab(name){
+  const t = name==='recurrence' ? 'recurrence' : 'bench';
+  $('tab-bench').hidden = t!=='bench';
+  $('tab-recurrence').hidden = t!=='recurrence';
+  document.querySelectorAll('.tabs a').forEach(a=>{ if(a.dataset.tab===t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if(t==='bench'){ setPlay(false); if(window.__ruinRender) window.__ruinRender(); }
+  else { drawAll2(); if(first2){ first2=false; setPlay(true); } else if(Hh && R.u && maxErr()>1e-7) setPlay(true); }
+}
+
+if(!Hh){ addEventListener('hashchange',()=>showTab(location.hash.slice(1))); showTab(location.hash.slice(1)); }
+const {setup,axes,line,niceTicks,tickLabel,fp,fe,fn,tex,C,MONO} = Hh || {};
+
+/* ---------- state ---------- */
+const R = {p:0.45, a:20, mode:'ruin', u:null, k:0, play:false, hl:null, flat:true, ax:null};
+const V = {p:0.49, a:200};
+let u1 = null;
+
+function qq(){ return 1-R.p; }
+function rhoR(){ return qq()/R.p; }
+function fairR(){ return Math.abs(R.p-0.5)<1e-9; }
+function exact(i){ const a=R.a,p=R.p,q=1-p; if(R.mode==='ruin') return Hh.ruinProb(i,a,p,q); return (i<=0||i>=a)?0:Hh.closedMean(i,a,p,q); }
+function exactArr(){ const o=new Float64Array(R.a+1); for(let i=0;i<=R.a;i++) o[i]=exact(i); return o; }
+function startFlat(){ R.u=new Float64Array(R.a+1); if(R.mode==='ruin') R.u[0]=1; R.k=0; R.flat=true; }
+function scramble(){ const ex=exactArr(); let mx=0; for(const v of ex) mx=Math.max(mx,v); R.u=new Float64Array(R.a+1); for(let i=1;i<R.a;i++) R.u[i]=Math.random()*(R.mode==='ruin'?1:mx*1.1); R.u[0]=ex[0]; R.u[R.a]=ex[R.a]; R.k=0; R.flat=false; }
+function sweep(){ const a=R.a,p=R.p,q=1-p,u=R.u,v=new Float64Array(a+1); v[0]=u[0]; v[a]=u[a]; const c=R.mode==='dur'?1:0; for(let i=1;i<a;i++) v[i]=c+q*u[i-1]+p*u[i+1]; R.u=v; R.k++; }
+function maxErr(){ const ex=exactArr(); let m=0; for(let i=1;i<R.a;i++) m=Math.max(m,Math.abs(R.u[i]-ex[i])); return m; }
+function lamR(){ return 2*Math.sqrt(R.p*(1-R.p))*Math.cos(Math.PI/R.a); }
+function spf(){ return Math.max(1,Math.round(Math.pow(10, (+$('rsp').value)/100*2.7))); }
+
+let raf=null;
+function loop(){
+  if(!R.play){ raf=null; return; }
+  const k=spf(); for(let i=0;i<k;i++) sweep();
+  drawString();
+  const scale = R.mode==='dur' ? Math.max(1, Math.max(...exactArr())) : 1;
+  if(maxErr() < 1e-7*scale){ raf=null; setPlay(false); return; }
+  raf=requestAnimationFrame(loop);
+}
+function setPlay(b){
+  if(!Hh) return;
+  R.play=!!b; if($('rPlay')) $('rPlay').textContent = R.play ? 'Pause' : 'Play';
+  if(!R.play && raf){ cancelAnimationFrame(raf); raf=null; }
+  if(R.play && !raf) raf=requestAnimationFrame(loop);
+}
+
+/* ---------- the string ---------- */
+function drawString(){
+  const cv=$('cString'); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv), a=R.a, u=R.u, ex=exactArr(), p=R.p, q=1-p, dur=R.mode==='dur';
+  let y0,y1;
+  if(!dur){ y0=-0.08; y1=1.12; } else { let mx=0; for(let i=0;i<=a;i++) mx=Math.max(mx,ex[i],u[i]); mx=mx||1; y0=-mx*0.16; y1=mx*1.14; }
+  const ax=axes(ctx,w,h,{x0:-0.6,x1:a+0.6,y0,y1,xl:'player 1 holds £i',yl:dur?'expected bets left':'chance of ruin',L:58,T:34,xt:niceTicks(0,a,Math.min(10,a)).filter(v=>v===Math.round(v)),yf:v=>+v.toPrecision(3)+''});
+  R.ax=ax;
+  const X=i=>ax.sx(i), Y=v=>ax.sy(v);
+  // exact solution
+  const ep=[]; for(let i=0;i<=a;i++) ep.push([X(i),Y(ex[i])]); line(ctx,ep,C.teal,1.6,[6,5]);
+  // string
+  const sp=[]; for(let i=0;i<=a;i++) sp.push([X(i),Y(u[i])]); line(ctx,sp,C.ink,1.5);
+  // loads
+  if(dur){ ctx.strokeStyle=C.contour; ctx.fillStyle=C.contour; ctx.lineWidth=1; for(let i=1;i<a;i++){ const x=X(i), y=Y(u[i]); ctx.beginPath(); ctx.moveTo(x,y+5); ctx.lineTo(x,y+15); ctx.stroke(); ctx.fillRect(x-3,y+15,6,6); } }
+  // highlight construction
+  let hl = R.hl==null ? Math.max(1,Math.round(a/3)) : R.hl; hl=Math.min(a-1,Math.max(1,hl));
+  const L0=u[hl-1], R0=u[hl+1], bx=hl-1+2*p, by=q*L0+p*R0, tgt=by+(dur?1:0);
+  ctx.save(); ctx.setLineDash([4,3]); ctx.strokeStyle=C.contour; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X(hl-1),Y(L0)); ctx.lineTo(X(hl+1),Y(R0)); ctx.stroke();
+  ctx.setLineDash([2,3]); ctx.strokeStyle=C.teal; ctx.beginPath(); ctx.moveTo(X(bx),Y(by)); ctx.lineTo(X(bx),Y(tgt)); ctx.lineTo(X(hl),Y(tgt)); ctx.stroke(); ctx.restore();
+  ctx.fillStyle=C.teal; ctx.beginPath(); const dx=X(bx), dy=Y(by); ctx.moveTo(dx,dy-6); ctx.lineTo(dx+6,dy); ctx.lineTo(dx,dy+6); ctx.lineTo(dx-6,dy); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=C.teal; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(X(hl),Y(tgt),8,0,7); ctx.stroke();
+  if(dur){ ctx.fillStyle=C.teal; ctx.font=MONO; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('+1', X(bx)+6, (Y(by)+Y(tgt))/2); }
+  // beads and pins
+  for(let i=1;i<a;i++){ ctx.beginPath(); ctx.arc(X(i),Y(u[i]), i===hl?5.5:4.2, 0, 7); ctx.fillStyle= i===hl?C.ink:C.paper; ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.4; ctx.stroke(); }
+  ctx.fillStyle=C.index; [0,a].forEach(i=>{ ctx.fillRect(X(i)-6,Y(u[i])-6,12,12); });
+  // caption line inside canvas
+  ctx.font=MONO; ctx.fillStyle=C.index; ctx.textAlign='left'; ctx.textBaseline='top';
+  const f=v=>dur? v.toFixed(1) : v.toFixed(3);
+  const full=`bead ${hl}: ${dur?'1 + ':''}q·u(${hl-1}) + p·u(${hl+1}) = ${dur?'1 + ':''}${q.toFixed(3)}×${f(L0)} + ${p.toFixed(3)}×${f(R0)} = ${f(tgt)}`, now=`bead is at ${f(u[hl])}`;
+  if(ctx.measureText(full+'   ('+now+')').width < w-ax.L-8) ctx.fillText(full+'   ('+now+')', ax.L, 8);
+  else if(ctx.measureText(full).width < w-ax.L-8){ ctx.fillText(full, ax.L, 2); ctx.fillText(now, ax.L, 16); }
+  else { ctx.fillText(`bead ${hl}: rule says ${f(tgt)}`, ax.L, 2); ctx.fillText(now, ax.L, 16); }
+  // live readout
+  const err=maxErr(), lam=lamR();
+  const need = lam<1 ? Math.log(1000)/(-Math.log(lam)) : Infinity;
+  let meaning='';
+  if(R.flat) meaning = dur ? `Started flat, so each bead now shows the expected number of bets played within the first ${fn(R.k,0)} bets, from that start.` : `Started flat, so each bead's height is exactly P(ruined within ${fn(R.k,0)} bets | start at £i).`;
+  else meaning = 'Started scrambled: the heights have no game meaning until they settle on the dashed curve.';
+  $('stringLive').innerHTML = `Sweep <b>${fn(R.k,0)}</b> · largest gap to the exact curve <b>${dur?fe(err):fp(err)}</b><br>${meaning}<br>`+
+    `Slowest error shrinks by λ = 2√(pq)·cos(π/a) = <b>${lam.toFixed(5)}</b> per sweep, so about <b>${fe(need)}</b> sweeps to cut it a thousandfold (a² = ${fn(a*a,0)}).`;
+}
+
+/* ---------- the guess ---------- */
+function texNum(x){ if(!isFinite(x)) return '\\infty'; if(x===0) return '0'; const ax=Math.abs(x); if(ax>=1e5||ax<1e-3){ const e=Math.floor(Math.log10(ax)), m=x/Math.pow(10,e); return m.toFixed(3)+'\\times10^{'+e+'}'; } return (+x.toPrecision(5)).toString(); }
+function drawChar(){
+  const cv=$('cChar'); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv), p=R.p, q=1-p, rho=q/p, fair=fairR();
+  const xm=Math.max(2.2, rho*1.3), f=l=>p*l*l-l+q;
+  let lo=0, hi=0; for(let k=0;k<=200;k++){ const v=f(xm*k/200); lo=Math.min(lo,v); hi=Math.max(hi,v); }
+  const pad=(hi-lo)*0.12||0.1;
+  const ax=axes(ctx,w,h,{x0:0,x1:xm,y0:lo-pad,y1:hi+pad,xl:'λ',yf:v=>+v.toPrecision(2)+'',L:44,nx:5,ny:4});
+  ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ax.L,ax.sy(0)); ctx.lineTo(ax.L+ax.iw,ax.sy(0)); ctx.stroke();
+  const pts=[]; for(let k=0;k<=240;k++){ const l=xm*k/240; pts.push([ax.sx(l),ax.sy(f(l))]); } line(ctx,pts,C.teal,2.2);
+  ctx.font=MONO; ctx.fillStyle=C.ink; ctx.textAlign='center'; ctx.textBaseline='bottom';
+  const dot=(l,lab,dy)=>{ ctx.beginPath(); ctx.arc(ax.sx(l),ax.sy(0),5,0,7); ctx.fill(); ctx.fillText(lab, ax.sx(l), ax.sy(0)-9-(dy||0)); };
+  if(fair) dot(1,'double root, λ = 1');
+  else { dot(1,'λ = 1', Math.abs(rho-1)<0.25&&rho<1?14:0); dot(rho,'λ = ρ = '+rho.toFixed(3), Math.abs(rho-1)<0.25&&rho>=1?14:0); }
+  ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillStyle=C.index; ctx.fillText('pλ² − λ + q', ax.L+6, ax.T+4);
+}
+function drawBlocks(){
+  const cv=$('cBlocks'); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv), a=R.a, p=R.p, q=1-p, rho=q/p, fair=fairR();
+  const ax=axes(ctx,w,h,{x0:0,x1:a,y0:-0.06,y1:1.1,xl:'i',yf:v=>+v.toPrecision(2)+'',L:40,ny:4});
+  const b2=i=> fair ? i/a : (rho>1 ? Math.pow(rho,i-a) : Math.pow(rho,i));
+  const P1=[],P2=[],P3=[]; for(let i=0;i<=a;i++){ P1.push([ax.sx(i),ax.sy(1)]); P2.push([ax.sx(i),ax.sy(b2(i))]); P3.push([ax.sx(i),ax.sy(Hh.ruinProb(i,a,p,q))]); }
+  line(ctx,P1,C.contour,1.6,[6,4]); line(ctx,P2,C.teal,1.8,[6,4]); line(ctx,P3,C.ink,2.4);
+  ctx.fillStyle=C.index; ctx.fillRect(ax.sx(0)-5,ax.sy(1)-5,10,10); ctx.fillRect(ax.sx(a)-5,ax.sy(0)-5,10,10);
+  ctx.font=MONO; ctx.textBaseline='bottom'; ctx.textAlign='right';
+  ctx.fillStyle=C.contour; ctx.fillText('block 1: the constant 1', ax.L+ax.iw, ax.sy(1)-4);
+  ctx.fillStyle=C.teal; ctx.textAlign= (fair||rho>1)?'right':'left';
+  const lbl = fair ? 'block 2: i (rescaled)' : 'block 2: ρ^i (rescaled)';
+  const lx = (fair||rho>1) ? ax.sx(a)-4 : ax.sx(0)+6, ly = (fair||rho>1) ? ax.sy(b2(a))+14 : ax.sy(b2(0))+14;
+  ctx.textBaseline='top'; ctx.fillText(lbl, lx, ly);
+  ctx.fillStyle=C.ink; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('blend: θᵢ', ax.sx(a*0.12)+4, ax.sy(Hh.ruinProb(Math.round(a*0.12),a,p,q))+6);
+  // formula
+  if(fair) tex($('texBlend'), String.raw`\rho = 1:\quad \theta_i = A + B\,i = 1 - \frac{i}{${a}}`);
+  else { const ra=Math.pow(rho,a), A=-ra/(1-ra), B=1/(1-ra);
+    tex($('texBlend'), String.raw`\theta_i = A + B\rho^{\,i},\quad \rho = ${rho.toFixed(4)},\quad A = \frac{-\rho^{${a}}}{1-\rho^{${a}}} = ${texNum(A)},\quad B = \frac{1}{1-\rho^{${a}}} = ${texNum(B)}`); }
+}
+function stems(id, arr, opt){
+  const cv=$(id); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv); let lo=0,hi=0; arr.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});
+  const pad=(hi-lo)*0.08||0.5;
+  const ax=axes(ctx,w,h,{x0:-0.5,x1:arr.length-0.5,y0:lo-(lo<0?pad:0),y1:hi+pad,L:34,B:22,T:6,nx:4,ny:3,yf:v=>tickLabel(v)});
+  arr.forEach((v,i)=>{ const x=ax.sx(i); ctx.strokeStyle=opt.col; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(x,ax.sy(0)); ctx.lineTo(x,ax.sy(v)); ctx.stroke(); ctx.fillStyle=opt.col; ctx.beginPath(); ctx.arc(x,ax.sy(v),2.6,0,7); ctx.fill(); });
+}
+function drawGallery(){
+  const fib=[0,1]; for(let n=2;n<15;n++) fib.push(fib[n-1]+fib[n-2]);
+  const ar=[1,1.6]; for(let t=2;t<40;t++) ar.push(1.6*ar[t-1]-0.9*ar[t-2]);
+  const fr=[], du=[]; for(let i=0;i<=10;i++){ fr.push(1-i/10); du.push(i*(10-i)); }
+  stems('g1',fib,{col:C.teal}); stems('g2',ar,{col:C.teal}); stems('g3',fr,{col:C.ink}); stems('g4',du,{col:C.ink});
+}
+
+/* ---------- shooting ---------- */
+function u1Exact(){ return Hh.ruinProb(1,R.a,R.p,1-R.p); }
+function march(v){ const a=R.a,p=R.p,q=1-p,u=new Float64Array(a+1); u[0]=1; u[1]=v; for(let i=1;i<a;i++) u[i+1]=(u[i]-q*u[i-1])/p; return u; }
+function drawShoot(){
+  const cv=$('cShoot'); if(!cv.clientWidth) return;
+  const ue=u1Exact(); if(u1===null) u1=Math.max(0,ue-0.004);
+  $('sU').min=Math.max(0,ue-0.05).toFixed(4); $('sU').max=Math.min(1,ue+0.05).toFixed(4); $('sU').step='0.0001';
+  $('sU').value=u1; $('sUN').value=+u1.toFixed(4);
+  const {ctx,w,h}=setup(cv), a=R.a, p=R.p, q=1-p, rho=q/p, u=march(u1);
+  const y0=-0.7, y1=1.7;
+  const ax=axes(ctx,w,h,{x0:-0.5,x1:a+0.5,y0,y1,xl:'bead i',yl:'marched value',L:52,xt:niceTicks(0,a,Math.min(10,a)).filter(v=>v===Math.round(v)),yf:v=>+v.toPrecision(2)+''});
+  const ep=[]; for(let i=0;i<=a;i++) ep.push([ax.sx(i),ax.sy(Hh.ruinProb(i,a,p,q))]); line(ctx,ep,C.teal,1.4,[6,5]);
+  ctx.save(); ctx.beginPath(); ctx.rect(ax.L,ax.T,ax.iw,ax.ih); ctx.clip();
+  const sp=[]; for(let i=0;i<=a;i++) sp.push([ax.sx(i),ax.sy(Math.max(y0-1,Math.min(y1+1,u[i])))]); line(ctx,sp,C.route,2.2);
+  for(let i=0;i<=a;i++){ if(u[i]>=y0&&u[i]<=y1){ ctx.fillStyle=C.route; ctx.beginPath(); ctx.arc(ax.sx(i),ax.sy(u[i]),3,0,7); ctx.fill(); } }
+  ctx.restore();
+  for(let i=0;i<=a;i++){ if(u[i]>y1||u[i]<y0){ const up=u[i]>y1, x=ax.sx(i), y=up?ax.T+4:ax.T+ax.ih-4; ctx.fillStyle=C.route; ctx.beginPath(); ctx.moveTo(x,y+(up?-4:4)); ctx.lineTo(x-4,y+(up?4:-4)); ctx.lineTo(x+4,y+(up?4:-4)); ctx.closePath(); ctx.fill(); } }
+  ctx.fillStyle=C.index; ctx.fillRect(ax.sx(0)-6,ax.sy(1)-6,12,12);
+  ctx.strokeStyle=C.index; ctx.lineWidth=2; ctx.strokeRect(ax.sx(a)-7,ax.sy(0)-7,14,14);
+  ctx.font=MONO; ctx.fillStyle=C.index; ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('target: 0', ax.sx(a)-10, ax.sy(0)-8);
+  const amp = Math.abs(rho-1)<1e-9 ? a : (1-Math.pow(rho,a))/(1-rho);
+  $('shootLive').innerHTML = `Launch u₁ = <b>${u1.toFixed(4)}</b> → lands at u<sub>${a}</sub> = <b>${Math.abs(u[a])<1e-6?'0, a hit':fe(u[a])}</b> (target 0).<br>`+
+    `The launch that hits is u₁* = ${u1Exact().toFixed(6)}. Your launch error ${(u1-u1Exact()).toFixed(4)} × amplification ${fe(amp)} = miss ${Math.abs(u[a])<1e-6?'≈ 0':fe(u[a])}.<br>`+
+    `Amplification (1 − ρ<sup>a</sup>)/(1 − ρ) = <b>${fe(amp)}</b>${Math.abs(rho-1)<1e-9?' (fair: just a)':rho>1?': the growing root at work':': ρ &lt; 1 here, so errors fade as you march'}.`;
+}
+
+/* ---------- the revelation ---------- */
+const PA=[237,231,211], AM=[224,146,43], TE=[62,124,140];
+function pMid(p,a){ const z=(a/2)*Math.log((1-p)/p); return 1/(1+Math.exp(z)); }
+const LA0=Math.log(2), LA1=Math.log(2000);
+let mapImg=null;
+function mapImage(){
+  if(mapImg) return mapImg;
+  const W=360, Hm=240, cv=document.createElement('canvas'); cv.width=W; cv.height=Hm;
+  const ctx=cv.getContext('2d'), img=ctx.createImageData(W,Hm);
+  for(let y=0;y<Hm;y++){ const a=Math.exp(LA0+(1-(y+0.5)/Hm)*(LA1-LA0)); for(let x=0;x<W;x++){
+    const p=0.4+(x+0.5)/W*0.2, P=pMid(p,a); let col, t;
+    if(P<0.5){ t=Math.pow((0.5-P)/0.5,0.75); col=TE; } else { t=Math.pow((P-0.5)/0.5,0.75); col=AM; }
+    const o=(y*W+x)*4; for(let c=0;c<3;c++) img.data[o+c]=PA[c]+(col[c]-PA[c])*t*0.92; img.data[o+3]=255; } }
+  ctx.putImageData(img,0,0); mapImg=cv; return cv;
+}
+function drawMap(){
+  const cv=$('cMap'); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv), L=66, Rr=18, T=14, B=48, iw=w-L-Rr, ih=h-T-B;
+  const sx=p=>L+(p-0.4)/0.2*iw, sy=a=>T+(1-(Math.log(a)-LA0)/(LA1-LA0))*ih;
+  ctx.imageSmoothingEnabled=true; ctx.drawImage(mapImage(),L,T,iw,ih);
+  ctx.save(); ctx.beginPath(); ctx.rect(L,T,iw,ih); ctx.clip();
+  // contours: level sets of z
+  const levels=[0.01,0.05,0.1,0.25,0.5,0.75,0.9,0.95,0.99];
+  ctx.font=MONO;
+  levels.forEach(P=>{
+    const heavy=(P===0.1||P===0.9||P===0.5);
+    ctx.strokeStyle=heavy?C.index:'rgba(90,66,37,0.65)'; ctx.lineWidth=heavy?1.6:0.9;
+    ctx.beginPath();
+    if(P===0.5){ ctx.moveTo(sx(0.5),T); ctx.lineTo(sx(0.5),T+ih); }
+    else { const K=2*Math.log((1-P)/P); let st=false; const lo=P<0.5?0.4:0.5000001, hi=P<0.5?0.4999999:0.6;
+      for(let k=0;k<=600;k++){ const p=lo+(hi-lo)*k/600, a=K/Math.log((1-p)/p); if(!(a>0)) continue; const yy=sy(Math.min(Math.max(a,1),5000)); if(!st){ ctx.moveTo(sx(p),yy); st=true; } else ctx.lineTo(sx(p),yy); } }
+    ctx.stroke();
+  });
+  // contour labels at the side edges
+  ctx.textBaseline='middle';
+  levels.forEach(P=>{ if(P===0.5) return; const K=2*Math.log((1-P)/P), pe=P<0.5?0.4:0.6, a=K/Math.log((1-pe)/pe); if(a<2.2||a>1800) return;
+    const x=P<0.5?sx(pe)+4:sx(pe)-4, y=sy(a), s=Math.round(P*100)+'%'; ctx.textAlign=P<0.5?'left':'right';
+    const tw=ctx.measureText(s).width; ctx.fillStyle='rgba(237,231,211,0.9)'; ctx.fillRect(P<0.5?x-2:x-tw-2,y-8,tw+4,16); ctx.fillStyle=C.index; ctx.fillText(s,x,y); });
+  // region words
+  ctx.font='italic 600 15px "Fraunces", Georgia, serif'; ctx.fillStyle=C.ink;
+  ctx.textAlign='left'; ctx.fillText('doomed: the edge decides', L+12, T+10);
+  ctx.textAlign='right'; ctx.fillText('safe: the edge decides', L+iw-12, T+10);
+  ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText('mostly luck', sx(0.5), T+ih-8);
+  ctx.font=MONO; ctx.fillStyle=C.index; ctx.textAlign='left'; ctx.fillText('50% · fair', sx(0.5)+5, T+ih-30);
+  const ux0=sx(V.p), uy0=sy(V.a); ctx.save(); ctx.setLineDash([2,3]); ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,uy0); ctx.lineTo(ux0,uy0); ctx.lineTo(ux0,T+ih); ctx.stroke(); ctx.restore();
+  // annotations: roulette red
+  ctx.font=MONO;
+  const note=(p,a,txt,side)=>{ const x=sx(p), y=sy(a); ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fill();
+    ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x-38,y); ctx.stroke();
+    ctx.textAlign='right'; ctx.textBaseline='middle'; const tw=ctx.measureText(txt).width; ctx.fillStyle='rgba(237,231,211,0.92)'; ctx.fillRect(x-42-tw-3,y-8,tw+6,16); ctx.fillStyle=C.ink; ctx.fillText(txt,x-42,y); };
+  note(18/37,20,'roulette red, £10 of £20 → '+(pMid(18/37,20)*100).toFixed(1)+'%');
+  note(18/37,200,'roulette red, £100 of £200 → '+(pMid(18/37,200)*100).toFixed(2)+'%');
+  // the reader's point
+  const ux=sx(V.p), uy=sy(V.a);
+  ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ux,uy,8,0,7); ctx.stroke();
+  ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(ux,uy,2.5,0,7); ctx.fill();
+  const P=pMid(V.p,V.a), s='you: '+(P*100<0.1?(P*100).toExponential(1):(P*100).toFixed(P<0.1?2:1))+'%';
+  ctx.textAlign= V.p<0.5 ? 'left':'right'; ctx.textBaseline='bottom'; const tx= V.p<0.5? ux+12 : ux-12; const tw=ctx.measureText(s).width;
+  ctx.fillStyle='rgba(237,231,211,0.92)'; ctx.fillRect(V.p<0.5?tx-3:tx-tw-3, uy-24, tw+6, 16); ctx.fillStyle=C.ink; ctx.fillText(s, tx, uy-9);
+  ctx.restore();
+  ctx.strokeStyle=C.index; ctx.lineWidth=1; ctx.strokeRect(L+0.5,T+0.5,iw-1,ih-1);
+  // axes
+  ctx.font=MONO; ctx.fillStyle=C.contour; ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let k=0;k<=10;k++){ const p=0.4+0.02*k, x=sx(p); ctx.fillText(p.toFixed(2), x, T+ih+6); ctx.strokeStyle='rgba(122,92,62,0.5)'; ctx.beginPath(); ctx.moveTo(x,T+ih); ctx.lineTo(x,T+ih+4); ctx.stroke(); }
+  ctx.textAlign='right'; ctx.fillText('chance player 1 wins each bet, p', L+iw, T+ih+24);
+  ctx.textBaseline='middle';
+  [2,5,10,20,50,100,200,500,1000,2000].forEach(a=>{ ctx.fillText('£'+a.toLocaleString('en-GB'), L-8, sy(a)); });
+  ctx.save(); ctx.translate(13, T+ih/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillText('total pot a (log scale)', 0, 0); ctx.restore();
+}
+function mulberry(s){ return function(){ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const SAMPLE=(()=>{ const r=mulberry(343), out=[]; let guard=0; while(out.length<80 && guard++<5000){ const p=0.4+0.2*r(), half=Math.max(1,Math.round(Math.exp(r()*Math.log(1000)))), a=2*half, z=half*Math.log((1-p)/p); if(Math.abs(z)>7) continue; out.push({p,a,z}); } return out; })();
+function drawCollapse(){
+  const cv=$('cCollapse'); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv);
+  const ax=axes(ctx,w,h,{x0:-7,x1:7,y0:0,y1:1,xl:'z = (a/2)·ln ρ',yl:'P(P1 wins)',L:50,ny:4});
+  const pts=[]; for(let k=0;k<=280;k++){ const z=-7+14*k/280; pts.push([ax.sx(z),ax.sy(1/(1+Math.exp(z)))]); } line(ctx,pts,C.ink,2);
+  SAMPLE.forEach(s=>{ const P=Hh.winProb(s.a/2,s.a,s.p,1-s.p); ctx.fillStyle='rgba(62,124,140,0.85)'; ctx.beginPath(); ctx.arc(ax.sx(s.z),ax.sy(P),3.4,0,7); ctx.fill(); });
+  const z=(V.a/2)*Math.log((1-V.p)/V.p); if(Math.abs(z)<=7){ ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(ax.sx(z),ax.sy(pMid(V.p,V.a)),7,0,7); ctx.stroke(); }
+  ctx.font=MONO; ctx.fillStyle=C.index; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('1/(1 + e^z)', ax.L+8, ax.T+6);
+}
+function drawRace(){
+  const cv=$('cRace'); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv), p=V.p, mu=Math.abs(2*p-1), s2=1-mu*mu, A=V.a/2;
+  const nF=A*A/s2, nStar= mu>1e-9 ? s2/(mu*mu) : Infinity, nWall= mu>1e-9 ? A/mu : Infinity;
+  const nmax=1.2*Math.max(nF, isFinite(nWall)?Math.min(nWall,4*nF):0, isFinite(nStar)?Math.min(nStar*1.5,4*nF):0);
+  const ax=axes(ctx,w,h,{x0:0,x1:nmax,y0:0,y1:A*1.35,xl:'bets, n',yl:'£ from the start',L:54,nx:5,ny:4});
+  ctx.save(); ctx.beginPath(); ctx.rect(ax.L,ax.T,ax.iw,ax.ih); ctx.clip();
+  const sp=[],dp=[]; for(let k=0;k<=300;k++){ const n=nmax*k/300; sp.push([ax.sx(n),ax.sy(Math.sqrt(s2*n))]); dp.push([ax.sx(n),ax.sy(mu*n)]); }
+  line(ctx,sp,C.teal,2.2); line(ctx,dp,C.contour,2.2);
+  line(ctx,[[ax.sx(0),ax.sy(A)],[ax.sx(nmax),ax.sy(A)]],C.index,1.2,[6,4]);
+  const vline=(n,col,lab,row)=>{ if(!isFinite(n)||n>nmax) return; line(ctx,[[ax.sx(n),ax.T],[ax.sx(n),ax.T+ax.ih]],col,1,[2,3]); ctx.fillStyle=col; ctx.font=MONO; ctx.textAlign=ax.sx(n)>ax.L+ax.iw*0.7?'right':'left'; ctx.textBaseline='bottom'; const tw=ctx.measureText(lab).width, tx=ax.sx(n)+(ctx.textAlign==='right'?-4:4), ty=ax.T+ax.ih-4-row*15; ctx.fillStyle='rgba(237,231,211,0.9)'; ctx.fillRect(ctx.textAlign==='right'?tx-tw-2:tx-2, ty-13, tw+4, 14); ctx.fillStyle=col; ctx.fillText(lab, tx, ty); };
+  vline(nStar,C.ink,'drift overtakes luck: n* ≈ '+fn(nStar,0),0);
+  vline(nF,C.teal,'luck reaches the wall ≈ '+fn(nF,0),1);
+  vline(nWall,C.contour,'drift reaches the wall = '+fn(nWall,0),2);
+  ctx.restore();
+  ctx.font=MONO; ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.fillStyle=C.index; ctx.fillText('the wall: £'+fn(A,0)+' away', ax.L+6, ax.sy(A)-3);
+  ctx.fillStyle=C.teal; ctx.textAlign='right'; ctx.fillText('luck: σ√n', ax.sx(nmax*0.97), ax.sy(Math.sqrt(s2*nmax*0.97))-6);
+  if(mu>1e-9){ const nl=Math.min(nmax*0.9, A*1.2/mu); ctx.fillStyle=C.contour; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText('edge: |p − q|·n', ax.sx(nl)-10, ax.sy(mu*nl)); }
+  const z=(V.a/2)*Math.log((1-p)/p);
+  $('raceCap').textContent = mu<1e-9
+    ? 'With a fair coin there is no drift at all: luck alone, spreading like σ√n, carries player 1 to a wall after about (a/2)² bets.'
+    : `After n bets, luck (the spread) has grown like σ√n, while the edge (the drift) has grown like |p − q|·n. The drift overtakes the spread after n* = σ²/(p − q)² ≈ ${fn(nStar,0)} bets. A fair game from the middle would last about (a/2)² ≈ ${fn(nF,0)} bets, so the ratio is ${fe(nF/nStar)}, close to (z/2)² = ${fe(z*z/4)}. When that ratio is well above 1, the drift drags player 1 to a wall long before luck could carry them to the other.`;
+}
+function aFromSlider(v){ return 2*Math.max(1,Math.round(Math.exp(v/1000*Math.log(1000)))); }
+function sliderFromA(a){ return Math.round(Math.log(Math.max(1,a/2))/Math.log(1000)*1000); }
+function renderV(){
+  $('vP').value=V.p; $('vPN').value=V.p; $('vA').value=sliderFromA(V.a); $('vAN').value=V.a;
+  const P=pMid(V.p,V.a), lr=Math.log((1-V.p)/V.p), z=(V.a/2)*lr, ell=Math.abs(lr)>1e-12?1/Math.abs(lr):Infinity;
+  $('vBig').textContent = P<0.001 ? (P*100).toExponential(1)+'%' : (P*100).toFixed(P<0.1?2:1)+'%';
+  $('vLive').innerHTML = `ρ = q/p = <b>${((1-V.p)/V.p).toFixed(4)}</b>, ln ρ = ${lr.toFixed(4)}<br>`+
+    `z = (a/2)·ln ρ = ${fn(V.a/2,0)} × ${lr.toFixed(4)} = <b>${z.toFixed(3)}</b><br>`+
+    `ℓ = 1/|ln ρ| ≈ <b>${isFinite(ell)?'£'+fe(ell):'∞'}</b>${isFinite(ell)?`: the pot is ${fe(V.a/ell)} ℓ wide`:': no edge, no length scale'}`;
+  drawMap(); drawCollapse(); drawRace();
+}
+
+/* ---------- glue ---------- */
+function syncR(){
+  $('rp').value=R.p; $('rpN').value=R.p;
+  const q=1-R.p; $('rpLine').textContent=`q = ${q.toFixed(3)} · ρ = q/p = ${(q/R.p).toFixed(4)}${fairR()?' (fair: the roots coincide)':''}`;
+  $('rb').value=R.a; $('rbL').textContent='£'+R.a; $('rspL').textContent=spf()+' / frame';
+}
+function drawAll2(){
+  if(!Hh || $('tab-recurrence').hidden) return;
+  syncR(); drawString(); drawChar(); drawBlocks(); drawGallery(); drawShoot(); renderV();
+}
+function setRP(v){ R.p=Math.min(0.7,Math.max(0.3,+v||0.5)); R.p=+R.p.toFixed(4); startFlat(); u1=null; drawAll2(); setPlay(true); }
+if(Hh){
+  startFlat();
+  $('rp').addEventListener('input',e=>setRP(e.target.value));
+  $('rpN').addEventListener('change',e=>setRP(e.target.value));
+  $('rb').addEventListener('input',e=>{ R.a=+e.target.value; R.hl=null; startFlat(); u1=null; drawAll2(); setPlay(true); });
+  $('rsp').addEventListener('input',()=>{ $('rspL').textContent=spf()+' / frame'; });
+  $('rPlay').addEventListener('click',()=>{ if(!R.play && maxErr()<1e-9) startFlat(); setPlay(!R.play); });
+  $('rStep').addEventListener('click',()=>{ setPlay(false); sweep(); drawString(); });
+  $('rFlat').addEventListener('click',()=>{ startFlat(); drawString(); setPlay(true); });
+  $('rScr').addEventListener('click',()=>{ scramble(); drawString(); setPlay(true); });
+  document.querySelectorAll('input[name=rmode]').forEach(el=>el.addEventListener('change',e=>{ R.mode=e.target.value; startFlat(); drawString(); setPlay(true); }));
+  const pick=e=>{ if(!R.ax) return; const r=$('cString').getBoundingClientRect(), x=e.clientX-r.left; const i=Math.round(-0.6+(x-R.ax.L)/R.ax.iw*(R.a+1.2)); const nh=Math.min(R.a-1,Math.max(1,i)); if(nh!==R.hl){ R.hl=nh; if(!R.play) drawString(); } };
+  $('cString').addEventListener('pointermove',pick); $('cString').addEventListener('pointerdown',pick);
+  const setU=v=>{ u1=Math.min(1,Math.max(0,+v)); drawShoot(); };
+  $('sU').addEventListener('input',e=>setU(e.target.value));
+  $('sUN').addEventListener('change',e=>setU(e.target.value));
+  $('sMinus').addEventListener('click',()=>setU(u1-0.001)); $('sPlus').addEventListener('click',()=>setU(u1+0.001));
+  $('sAim').addEventListener('click',()=>setU(u1Exact()));
+  const setV=(p,a)=>{ V.p=Math.min(0.6,Math.max(0.4,+p||0.5)); V.a=Math.min(2000,Math.max(2,2*Math.round((+a||2)/2))); renderV(); };
+  $('vP').addEventListener('input',e=>setV(e.target.value,V.a)); $('vPN').addEventListener('change',e=>setV(e.target.value,V.a));
+  $('vA').addEventListener('input',e=>setV(V.p,aFromSlider(+e.target.value))); $('vAN').addEventListener('change',e=>setV(V.p,e.target.value));
+  document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{ const [p,a]=b.dataset.v.split(','); setV(p,a); }));
+  let rz2=null; addEventListener('resize',()=>{ clearTimeout(rz2); rz2=setTimeout(drawAll2,140); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawAll2);
+  addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+  showTab(location.hash.slice(1));
+}
+}
 </script>
 </body>
 </html>
