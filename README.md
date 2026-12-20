@@ -31,6 +31,14 @@ An explainer for linear second-order recurrence relations, the equation behind e
 - **The revelation:** from the middle, P(win) = 1/(1 + ρ^(a/2)), a logistic in z = (a/2)·ln ρ. That is why a 49% coin gives a 40% win chance in a £20 pot but 1.8% in a £200 pot. It includes a contour map over coin and pot size, a data collapse onto the logistic curve (the Elo connection), and the race between luck (σ√n) and edge (|p − q|·n).
 - **The load:** the +1 per bet turns the straight line into the parabola i(a − i), the shape of a suspension-bridge cable.
 
+### Third tab: the atlas (`#atlas`)
+
+Three contour maps, each drawn exactly from the formulas, with hover readouts:
+
+- **Head start** (coin × starting money): with a 49% coin, even money needs £183 of £200. Against the odds, what matters is the distance to the target in units of ℓ = 1/ln ρ, not the money already held.
+- **Draws** (p × q, with r = 1 − p − q): every who-wins contour is a ray from the origin, because only q/p matters. Duration contours cut across the rays. Click to set your own ray.
+- **Bold play** (share of target × coin): bold play's success probability is Salem's singular function, so its contours are fractal. A dashed line shows where £1 bets reach even money, and staircase charts show the self-similarity Q(x/8) = p³Q(x).
+
 ## Build
 
 None. `index.html` is a single self-contained page. It links the house Tunnel style (`tokens.css`, `tunnel-figure.js`) from the [cuddly-lamp](https://github.com/nihilisticiconoclast/cuddly-lamp) CDN and KaTeX from cdnjs. If either CDN fails to load, the page still works, with fallback styling and the maths shown as raw TeX.

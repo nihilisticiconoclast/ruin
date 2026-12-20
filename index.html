@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gambler's Ruin — a random-walk bench</title>
-<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, plus a second tab on linear second-order recurrence relations with beads on a string, characteristic roots, a shooting demo and a logistic phase map, in a contour-map paper style.">
+<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, plus a second tab on linear second-order recurrence relations with beads on a string, characteristic roots, a shooting demo and a logistic phase map, and a third tab of contour maps: head start needed, draws as rays from the origin, and bold play's fractal staircase. Contour-map paper style.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nihilisticiconoclast/cuddly-lamp@main/assets/tokens.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -126,6 +126,9 @@
   .gallery figure{margin:0} .gallery canvas{height:130px} .gallery .caption{margin-top:.4rem}
   .statpanel label{display:block;font-size:.92rem;margin:.7rem 0 .15rem}
   .bigstat{font-family:var(--font-display);font-weight:560;font-size:clamp(3.2rem,6vw,5.6rem);line-height:1;color:var(--ink);margin:.2rem 0 .4rem}
+  .atlasmap{height:580px} #bStairs{height:240px;margin-top:.6rem}
+  .maph{font-size:clamp(1.6rem,2.6vw,2.3rem);margin:.2rem 0 1rem}
+  @media (max-width:700px){.atlasmap{height:440px}}
   footer{margin-top:3rem;padding-top:1.4rem;border-top:1px solid var(--hair);display:flex;gap:1.4rem;align-items:center;font-family:var(--font-data);font-size:.8rem;color:var(--contour)}
   footer .sig{width:64px}
 </style>
@@ -148,7 +151,7 @@
   </div>
 </header>
 
-<nav class="tabs" aria-label="Views"><a href="#bench" data-tab="bench" aria-current="page">The bench</a><a href="#recurrence" data-tab="recurrence">The recurrence</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#bench" data-tab="bench" aria-current="page">The bench</a><a href="#recurrence" data-tab="recurrence">The recurrence</a><a href="#atlas" data-tab="atlas">The atlas</a></nav>
 
 <div id="tab-bench">
 <section class="bench">
@@ -480,6 +483,101 @@
 </section>
 
 </div><!-- /tab-recurrence -->
+
+<div id="tab-atlas" hidden>
+
+<section class="rhero">
+  <div>
+    <p class="eyebrow">An atlas of ruin</p>
+    <h2>Three more maps of the same game</h2>
+    <p class="lede">The map on the second tab is one slice of a much larger landscape. Here are three more, each drawn exactly from the formulas, and each showing an idea that only appears when every case is laid out at once. Hover over any point (or tap it) to read its value.</p>
+  </div>
+  <div>
+    <p class="caption" style="margin-top:2.4rem">Colours throughout: teal where player 1 is likely to be ruined, amber where they are likely to win, paper where it is a toss-up. Solid lines are contours of the shading; heavy lines mark 10%, 50% and 90%.</p>
+  </div>
+</section>
+
+<section class="rsec">
+  <p class="eyebrow">Map 1 · Head start</p>
+  <h3 class="maph">Owning 91% of the pot buys a 49% coin a coin toss</h3>
+  <div class="duo">
+    <div><canvas id="aMap" class="atlasmap" aria-label="Map of player 1's chance of winning by coin and starting money"></canvas></div>
+    <div class="statpanel">
+      <p class="caption">Needed for even money</p>
+      <div class="bigstat" id="aBig">£183</div>
+      <div class="live" id="aLive"></div>
+      <label for="aP">Coin, p</label>
+      <div class="row"><input id="aP" type="range" min="0.44" max="0.56" step="0.001"><input id="aPN" type="number" min="0.44" max="0.56" step="0.001"></div>
+      <label for="aA">Total pot, a (£)</label>
+      <div class="row"><input id="aA" type="range" min="0" max="1000" step="1"><input id="aAN" type="number" min="20" max="2000" step="2"></div>
+      <div class="live" id="aHover">Hover over the map to read any point.</div>
+    </div>
+  </div>
+  <div class="duo" style="margin-top:1rem">
+    <div>
+      <p>A 49% coin in a £200 game. Start with half the pot and player 1 wins only 1.8% of the time. How much would they need for even money? Follow the heavy 50% contour across to <var>p</var> = 0.49: £183. On the left of the map every contour bunches up under the top edge. With the coin against you, your chance depends almost entirely on how far you are from the target, and hardly at all on how much you already hold:</p>
+      <div class="tex" data-tex="\Pr(\text{P1 wins}) \;\approx\; \rho^{-(a-j)} \;=\; e^{-(a-j)/\ell}, \qquad \ell = \frac{1}{\ln\rho}."></div>
+    </div>
+    <div>
+      <p>Each ℓ pounds of distance divides the chance by e. For <var>p</var> = 0.49, ℓ ≈ £25, so even money needs player 1 within ℓ ln 2 ≈ £17 of the target, wherever the target is. The money behind you doesn't protect you; only the distance in front counts. From £190 of £200 player 1 still wins 67% of the time. That's why small targets are often reached and large ones almost never are. On the right of the fair line the picture flips: a favourable coin makes even a small stake safe.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rsec">
+  <p class="eyebrow">Map 2 · Draws</p>
+  <h3 class="maph">Every contour is a straight line through the origin</h3>
+  <div class="duo">
+    <div><canvas id="dMap" class="atlasmap" aria-label="Map over p and q of player 1's chance of winning, with rays as contours and duration contours across them"></canvas></div>
+    <div class="statpanel">
+      <p class="caption">Along your ray (click the map to move it)</p>
+      <div class="live" id="dLive"></div>
+      <label for="dA">Total pot, a (£), player 1 starts with half</label>
+      <div class="row"><input id="dA" type="range" min="4" max="200" step="2"><input id="dAN" type="number" min="4" max="200" step="2"></div>
+      <div class="live" id="dHover">Hover over the map to read any point.</div>
+    </div>
+  </div>
+  <div class="duo" style="margin-top:1rem">
+    <div>
+      <p>Here is every combination of <var>p</var> and <var>q</var>, with draws making up the rest, <var>r</var> = 1 − <var>p</var> − <var>q</var>. The hatched corner, where <var>p</var> + <var>q</var> &gt; 1, is impossible. The shading is player 1's chance from the middle of the pot. Every contour of who-wins is a ray from the origin. Sliding along a ray towards the origin adds draws while keeping the ratio <var>q</var>/<var>p</var> fixed, and the ratio is all the outcome depends on.</p>
+    </div>
+    <div>
+      <p>The dashed contours show the expected length of the game, and they cut across the rays. Moving towards the origin multiplies the duration by 1/(<var>p</var> + <var>q</var>), so the same contest takes ever longer without its result changing at all:</p>
+      <div class="tex" data-tex="\Pr(\text{P1 wins}) = f\!\left(\tfrac{q}{p}\right), \qquad \mathbb{E}[T] = \frac{g\!\left(\tfrac{q}{p}\right)}{p+q}."></div>
+    </div>
+  </div>
+</section>
+
+<section class="rsec">
+  <p class="eyebrow">Map 3 · Bold play</p>
+  <h3 class="maph">Betting everything traces a fractal</h3>
+  <div class="duo">
+    <div><canvas id="bMap" class="atlasmap" aria-label="Map of bold play's chance of success by starting share and coin, with fractal contours"></canvas></div>
+    <div class="statpanel">
+      <p class="caption">A 47% coin, starting with half the target</p>
+      <div class="bigstat" style="font-size:clamp(2.4rem,4.4vw,4rem)">47% <span style="font-size:.45em;color:var(--contour)">vs</span> 0.25%</div>
+      <p class="caption" style="margin-top:0">one all-in bet, against a hundred £1 bets</p>
+      <div class="live" id="bHover">Hover over the map to read any point.</div>
+    </div>
+  </div>
+  <div class="duo" style="margin-top:1rem">
+    <div>
+      <p>Dubins and Savage proved that in an unfair game, the best way to reach a target is <em>bold play</em>: stake everything you have, or just enough to reach the target if that is less. The map shows bold play's chance of success for every starting share of the target (across) and every coin from 5% to 50% (up). The jagged contours are not a rendering artefact. Bold play's chance of success, Q, satisfies</p>
+      <div class="tex" data-tex="Q(x) = \begin{cases} p\,Q(2x), & x < \tfrac12 \\[2pt] p + q\,Q(2x-1), & x \ge \tfrac12 \end{cases}"></div>
+      <p>so its value is read off the binary digits of the share <var>x</var>. Each digit is one all-in bet. A 1 means you are past halfway and stake just enough to finish; a 0 means you stake everything and must win to stay in. The result is Salem's singular function. It is continuous and strictly increasing, yet its slope is zero almost everywhere: all of its rise happens on a set of total length zero.</p>
+    </div>
+    <div>
+      <p>The dashed line marks where £1 bets towards a £100 target reach even money. Bold play gets there with far less. With a 47% coin, bold play is even money from 54% of the target, while £1 bets need 94%. At the top of the map the coin is fair, Q(<var>x</var>) = <var>x</var>, and the contours straighten out: when nobody has an edge, how you bet makes no difference.</p>
+      <canvas id="bStairs" aria-label="Bold play's success probability against starting share, with a magnified copy"></canvas>
+      <label for="bP" style="display:block;font-size:.92rem;margin:.6rem 0 .15rem">Coin for the staircase, p</label>
+      <div class="row"><input id="bP" type="range" min="0.05" max="0.5" step="0.005"><input id="bPN" type="number" min="0.05" max="0.5" step="0.005"></div>
+      <p class="caption">Left: the whole staircase, with £1 bets (teal, dashed) and the fair diagonal (dotted) for comparison. Right: the first eighth, stretched 8× across and 1/p³ up. It is the same picture again, because Q(x/8) = p³·Q(x): the staircase is made of smaller copies of itself.</p>
+    </div>
+  </div>
+</section>
+
+</div><!-- /tab-atlas -->
+
 
 <footer>
   <span class="sig" id="sig2"></span>
@@ -1140,11 +1238,12 @@ const Hh = window.RUIN_H;
 /* ---------- tabs (hash routed: #bench, #recurrence) ---------- */
 let first2 = true;
 function showTab(name){
-  const t = name==='recurrence' ? 'recurrence' : 'bench';
-  $('tab-bench').hidden = t!=='bench';
-  $('tab-recurrence').hidden = t!=='recurrence';
+  const TABS=['bench','recurrence','atlas'], t = TABS.includes(name) ? name : 'bench';
+  TABS.forEach(k=>{ const el=$('tab-'+k); if(el) el.hidden = k!==t; });
   document.querySelectorAll('.tabs a').forEach(a=>{ if(a.dataset.tab===t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  if(t==='bench'){ setPlay(false); if(window.__ruinRender) window.__ruinRender(); }
+  if(t!=='recurrence') setPlay(false);
+  if(t==='bench'){ if(window.__ruinRender) window.__ruinRender(); }
+  else if(t==='atlas'){ if(window.__atlasRender) window.__atlasRender(); }
   else { drawAll2(); if(first2){ first2=false; setPlay(true); } else if(Hh && R.u && maxErr()>1e-7) setPlay(true); }
 }
 
@@ -1456,6 +1555,221 @@ if(Hh){
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawAll2);
   addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
   showTab(location.hash.slice(1));
+}
+}
+</script>
+<script>
+{
+'use strict';
+const H = window.RUIN_H;
+const $ = id => document.getElementById(id);
+if(H){
+const {setup,axes,line,niceTicks,tickLabel,fp,fe,fn,C,MONO} = H;
+const PA=[237,231,211], AM=[224,146,43], TE=[62,124,140];
+function divColour(v){ let col,t; if(v<0.5){ col=TE; t=(0.5-v)/0.5; } else { col=AM; t=(v-0.5)/0.5; } t=Math.pow(Math.max(0,Math.min(1,t)),0.75)*0.92; return [PA[0]+(col[0]-PA[0])*t, PA[1]+(col[1]-PA[1])*t, PA[2]+(col[2]-PA[2])*t]; }
+function pct(P){ if(P<1e-4) return (P*100).toExponential(1)+'%'; if(P<0.1) return (P*100).toFixed(2)+'%'; return (P*100).toFixed(1)+'%'; }
+
+/* ---------- marching squares ---------- */
+function march(g,nx,ny,v){
+  const segs=[];
+  for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){
+    const a=g[j*nx+i], b=g[j*nx+i+1], c=g[(j+1)*nx+i+1], d=g[(j+1)*nx+i];
+    if(a!==a||b!==b||c!==c||d!==d) continue;
+    const idx=(a>v?8:0)|(b>v?4:0)|(c>v?2:0)|(d>v?1:0);
+    if(idx===0||idx===15) continue;
+    const T=[i+(v-a)/(b-a), j], Rr=[i+1, j+(v-b)/(c-b)], B=[i+(v-d)/(c-d), j+1], L=[i, j+(v-a)/(d-a)];
+    switch(idx){
+      case 1: case 14: segs.push([L,B]); break;
+      case 2: case 13: segs.push([B,Rr]); break;
+      case 3: case 12: segs.push([L,Rr]); break;
+      case 4: case 11: segs.push([T,Rr]); break;
+      case 6: case 9: segs.push([T,B]); break;
+      case 7: case 8: segs.push([T,L]); break;
+      case 5: segs.push([T,L]); segs.push([B,Rr]); break;
+      case 10: segs.push([T,Rr]); segs.push([L,B]); break;
+    }
+  }
+  return segs;
+}
+
+/* ---------- a generic map ---------- */
+function makeMap(o){
+  const m=Object.assign({L:66,R:18,T:14,B:50,nx:300,ny:200,hover:null,pin:null},o);
+  m.compute=function(){
+    const {nx,ny}=m, g=new Float64Array(nx*ny), g2=m.f2?new Float64Array(nx*ny):null;
+    for(let j=0;j<ny;j++){ const yv=m.yAt(j/(ny-1)); for(let i=0;i<nx;i++){ const xv=m.x0+i/(nx-1)*(m.x1-m.x0);
+      const k=j*nx+i; if(m.mask&&m.mask(xv,yv)){ g[k]=NaN; if(g2) g2[k]=NaN; } else { g[k]=m.f(xv,yv); if(g2) g2[k]=m.f2(xv,yv); } } }
+    const cv=document.createElement('canvas'); cv.width=nx; cv.height=ny; const ctx=cv.getContext('2d'), img=ctx.createImageData(nx,ny);
+    for(let k=0;k<nx*ny;k++){ const o4=k*4; if(g[k]!==g[k]){ img.data[o4]=222; img.data[o4+1]=214; img.data[o4+2]=192; } else { const c=divColour(g[k]); img.data[o4]=c[0]; img.data[o4+1]=c[1]; img.data[o4+2]=c[2]; } img.data[o4+3]=255; }
+    ctx.putImageData(img,0,0); m.img=cv;
+    m.cont=m.levels.map(L=>({L, segs:march(g,nx,ny,L.v)}));
+    m.cont2=m.levels2?m.levels2().map(L=>({L, segs:march(g2,nx,ny,L.v)})):[];
+  };
+  m.yAt=function(t){ return m.ylog ? Math.exp(Math.log(m.y1)-t*(Math.log(m.y1)-Math.log(m.y0))) : m.y1-t*(m.y1-m.y0); };
+  m.render=function(){
+    const cv=$(m.id); if(!cv.clientWidth) return;
+    if(!m.img) m.compute();
+    const {ctx,w,h}=setup(cv), L=m.L, T=m.T, iw=w-m.L-m.R, ih=h-m.T-m.B;
+    const sx=x=>L+(x-m.x0)/(m.x1-m.x0)*iw;
+    const sy=y=> m.ylog ? T+(Math.log(m.y1)-Math.log(y))/(Math.log(m.y1)-Math.log(m.y0))*ih : T+(m.y1-y)/(m.y1-m.y0)*ih;
+    const gx=i=>L+i/(m.nx-1)*iw, gy=j=>T+j/(m.ny-1)*ih;
+    m.geom={L,T,iw,ih,sx,sy,w,h};
+    ctx.imageSmoothingEnabled=true; ctx.drawImage(m.img,L,T,iw,ih);
+    ctx.save(); ctx.beginPath(); ctx.rect(L,T,iw,ih); ctx.clip();
+    if(m.hatch) m.hatch(ctx,sx,sy);
+    const drawSet=(set,style)=>set.forEach(c=>{ const st=style(c.L); ctx.strokeStyle=st.col; ctx.lineWidth=st.w; ctx.setLineDash(st.dash||[]); ctx.beginPath(); c.segs.forEach(([p,q])=>{ ctx.moveTo(gx(p[0]),gy(p[1])); ctx.lineTo(gx(q[0]),gy(q[1])); }); ctx.stroke(); });
+    drawSet(m.cont, L=>({col:L.heavy?C.index:'rgba(90,66,37,0.6)', w:L.heavy?1.7:0.9}));
+    drawSet(m.cont2, L=>({col:C.ink, w:1, dash:[5,4]}));
+    ctx.setLineDash([]);
+    if(m.overlay) m.overlay(ctx,sx,sy);
+    // contour labels: nearest segment to each level's anchor
+    ctx.font=MONO; ctx.textAlign='center'; ctx.textBaseline='middle';
+    const label=(set,boxCol)=>set.forEach(c=>{ if(!c.L.at || !c.segs.length) return; const [ax,ay]=c.L.at(); const px=sx(ax), py=sy(ay); let best=null,bd=Infinity;
+      c.segs.forEach(([p,q])=>{ const mx=(gx(p[0])+gx(q[0]))/2, my=(gy(p[1])+gy(q[1]))/2, d=(mx-px)**2+(my-py)**2; if(d<bd){bd=d;best=[mx,my];} });
+      if(!best) return; const s=c.L.lab, tw=ctx.measureText(s).width; ctx.fillStyle=boxCol; ctx.fillRect(best[0]-tw/2-3,best[1]-8,tw+6,16); ctx.fillStyle=C.index; ctx.fillText(s,best[0],best[1]); });
+    label(m.cont,'rgba(237,231,211,0.9)'); label(m.cont2,'rgba(237,231,211,0.95)');
+    if(m.annotate) m.annotate(ctx,sx,sy,{L,T,iw,ih});
+    ctx.restore();
+    ctx.strokeStyle=C.index; ctx.lineWidth=1; ctx.strokeRect(L+0.5,T+0.5,iw-1,ih-1);
+    // axes
+    ctx.font=MONO; ctx.fillStyle=C.contour; ctx.textAlign='center'; ctx.textBaseline='top';
+    m.xt.forEach(v=>{ const x=sx(v); ctx.fillText(m.xf(v), x, T+ih+6); ctx.strokeStyle='rgba(122,92,62,0.5)'; ctx.beginPath(); ctx.moveTo(x,T+ih); ctx.lineTo(x,T+ih+4); ctx.stroke(); });
+    ctx.textAlign='right'; ctx.fillText(m.xl, L+iw, T+ih+24);
+    ctx.textBaseline='middle'; m.yt.forEach(v=>ctx.fillText(m.yf(v), L-8, sy(v)));
+    ctx.save(); ctx.translate(13, T+ih/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillText(m.yl, 0, 0); ctx.restore();
+    // hover crosshair
+    if(m.hoverPt){ const [hx,hy]=m.hoverPt, X=sx(hx), Y=sy(hy); ctx.save(); ctx.setLineDash([2,3]); ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,Y); ctx.lineTo(L+iw,Y); ctx.moveTo(X,T); ctx.lineTo(X,T+ih); ctx.stroke(); ctx.restore(); ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,7,0,7); ctx.stroke(); }
+  };
+  m.toData=function(e){ const g=m.geom; if(!g) return null; const r=$(m.id).getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top; if(px<g.L||px>g.L+g.iw||py<g.T||py>g.T+g.ih) return null;
+    const x=m.x0+(px-g.L)/g.iw*(m.x1-m.x0), t=(py-g.T)/g.ih; return [x, m.yAt(t)]; };
+  const cv=$(m.id);
+  cv.addEventListener('pointermove',e=>{ const d=m.toData(e); m.hoverPt=d; if(d&&m.hover) $(m.readout).innerHTML=m.hover(d[0],d[1]); m.render(); });
+  cv.addEventListener('pointerdown',e=>{ const d=m.toData(e); m.hoverPt=d; if(d&&m.hover) $(m.readout).innerHTML=m.hover(d[0],d[1]); m.render(); });
+  cv.addEventListener('pointerleave',()=>{ m.hoverPt=null; m.render(); });
+  if(m.click) cv.addEventListener('click',e=>{ const d=m.toData(e); if(d) m.click(d[0],d[1]); });
+  return m;
+}
+
+/* ---------- map 1: head start ---------- */
+const A={p:0.49, a:200};
+function jLevel(v,p,a){ const r=(1-p)/p, lr=Math.log(r); if(Math.abs(lr)<1e-12) return v*a; return r>1 ? a+Math.log((1-v)*Math.pow(r,-a)+v)/lr : Math.log(1-v+v*Math.pow(r,a))/lr; }
+function jStar(p,a){ const r=(1-p)/p, lr=Math.log(r); if(Math.abs(lr)<1e-12) return a/2; return r>1 ? a+Math.log((1+Math.pow(r,-a))/2)/lr : Math.log((1+Math.pow(r,a))/2)/lr; }
+const LV=[0.01,0.05,0.1,0.25,0.5,0.75,0.9,0.95,0.99];
+const mapA=makeMap({id:'aMap', readout:'aHover', x0:0.44, x1:0.56, y0:0, y1:200, nx:320, ny:220,
+  f:(p,j)=>H.winProb(j,A.a,p,1-p),
+  levels:LV.map(v=>({v, heavy:v===0.1||v===0.5||v===0.9, lab:Math.round(v*100)+'%', at:()=>{ if(v===0.5) return [0.5, A.a*0.5]; const lr=6/A.a, p= v<0.5 ? 1/(1+Math.exp(lr)) : 1/(1+Math.exp(-lr)); return [Math.min(0.555,Math.max(0.445,p)), jLevel(v,p,A.a)]; }})),
+  xt:[0.44,0.46,0.48,0.5,0.52,0.54,0.56], xf:v=>v.toFixed(2), xl:'chance player 1 wins each bet, p',
+  yl:'player 1 starts with (£)',
+  annotate:(ctx,sx,sy,G)=>{
+    ctx.font='italic 600 15px "Fraunces", Georgia, serif'; ctx.fillStyle=C.paper; ctx.textAlign='left'; ctx.textBaseline='middle';
+    if(G.iw>560){ ctx.fillText('doomed, even holding most of the pot', G.L+14, sy(A.a*0.45));
+    ctx.fillStyle=C.ink; ctx.textAlign='right'; ctx.fillText('safe, even holding very little', G.L+G.iw-14, sy(A.a*0.55)); }
+    ctx.font=MONO;
+    const note=(p,txt)=>{ const j=jStar(p,A.a); if(j<0||j>A.a) return; const x=sx(p), y=sy(j); ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x-30,y+22); ctx.stroke();
+      const tw=ctx.measureText(txt).width; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(237,231,211,0.94)'; ctx.fillRect(x-34-tw-3,y+14,tw+6,16); ctx.fillStyle=C.ink; ctx.fillText(txt,x-34,y+22); };
+    note(18/37, 'roulette red: £'+jStar(18/37,A.a).toFixed(0)+' of £'+fn(A.a,0));
+    // reader's point
+    const j=jStar(A.p,A.a), x=sx(A.p), y=sy(j); ctx.strokeStyle=C.ink; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(x,y,8,0,7); ctx.stroke(); ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(x,y,2.5,0,7); ctx.fill();
+    const s='p = '+A.p.toFixed(3)+': £'+j.toFixed(0), tw=ctx.measureText(s).width, right=A.p<0.53; ctx.textAlign=right?'left':'right'; ctx.textBaseline='bottom'; ctx.fillStyle='rgba(237,231,211,0.94)'; ctx.fillRect(right?x+11:x-11-tw-6, y-26, tw+6, 16); ctx.fillStyle=C.ink; ctx.fillText(s, right?x+14:x-14, y-11);
+    // fair line note
+    { const t= G.iw>560 ? 'p = ½: chance = share of the pot' : 'p = ½: chance = share', tw=ctx.measureText(t).width, x=sx(0.5)+10, y=sy(A.a*0.62); ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(237,231,211,0.94)'; ctx.fillRect(x-3,y-8,tw+6,16); ctx.fillStyle=C.index; ctx.fillText(t, x, y); }
+  },
+  hover:(p,j)=>{ const P=H.winProb(j,A.a,p,1-p); return `p = <b>${p.toFixed(3)}</b>, player 1 starts with <b>£${j.toFixed(0)}</b> of £${fn(A.a,0)}<br>P(player 1 wins) = <b>${pct(P)}</b>`; }
+});
+mapA.yt=[]; mapA.yf=v=>'£'+tickLabel(v);
+function setA(p,a){ A.p=Math.min(0.56,Math.max(0.44,+p||0.49)); A.a=Math.min(2000,Math.max(20,2*Math.round((+a||200)/2)));
+  mapA.y1=A.a; mapA.yt=niceTicks(0,A.a,5); mapA.img=null;
+  $('aP').value=A.p; $('aPN').value=A.p; $('aA').value=Math.round(Math.log(A.a/20)/Math.log(100)*1000); $('aAN').value=A.a;
+  const j=jStar(A.p,A.a), lr=Math.log((1-A.p)/A.p), ell=Math.abs(lr)>1e-12?1/Math.abs(lr):Infinity;
+  $('aBig').textContent='£'+j.toFixed(0);
+  $('aLive').innerHTML = `of a £${fn(A.a,0)} pot, for even money with p = ${A.p.toFixed(3)}<br>From the middle (£${fn(A.a/2,0)}): <b>${pct(H.winProb(A.a/2,A.a,A.p,1-A.p))}</b><br>`+
+    (isFinite(ell) ? `ℓ = 1/|ln ρ| ≈ £${fe(ell)} · ${A.p<0.5?'distance to the target at even money':'distance above ruin at even money'}: <b>£${(A.p<0.5?A.a-j:j).toFixed(1)}</b> ≈ ℓ·ln 2 = £${(ell*Math.LN2).toFixed(1)}` : 'Fair coin: even money needs exactly half the pot.');
+  mapA.render(); }
+
+/* ---------- map 2: draws ---------- */
+const D={a:20, ray:[0.45,0.55]};
+function pWinMid(p,q,a){ const z=(a/2)*Math.log(q/p); return z>700?0:z<-700?1:1/(1+Math.exp(z)); }
+function hyp(P,a){ let lo=1e-6, hi=1-1e-6; for(let k=0;k<60;k++){ const m=(lo+hi)/2; if(pWinMid(m,1-m,a)<P) lo=m; else hi=m; } return lo; }
+const mapD=makeMap({id:'dMap', readout:'dHover', x0:0, x1:1, y0:0, y1:1, nx:260, ny:260,
+  mask:(p,q)=>p+q>1+1e-9 || p<=0 || q<=0,
+  f:(p,q)=>pWinMid(p,q,D.a),
+  f2:(p,q)=>Math.log10(H.closedMean(D.a/2,D.a,p,q)),
+  levels:LV.map((v,k)=>({v, heavy:v===0.1||v===0.5||v===0.9, lab:Math.round(v*100)+'%', at:()=>{ const p=hyp(v,D.a), f=k%2?0.66:0.9; return [p*f,(1-p)*f]; }})),
+  levels2:()=>{ const D0=(D.a/2)**2; return [0.5,1,2].map(k=>({v:Math.log10(D0*k), lab:fn(D0*k,0)+' bets', at:()=>{ const s=Math.min(1,1/k), p=0.5*s, q=0.5*s; return [p*1.02+0.02,q*0.98-0.02]; }})); },
+  xt:[0,0.2,0.4,0.6,0.8,1], xf:v=>v.toFixed(1), xl:'p, player 1 wins a bet',
+  yt:[0,0.2,0.4,0.6,0.8,1], yf:v=>v.toFixed(1), yl:'q, player 2 wins a bet',
+  hatch:(ctx,sx,sy)=>{ ctx.save(); ctx.beginPath(); ctx.moveTo(sx(1),sy(0)); ctx.lineTo(sx(1),sy(1)); ctx.lineTo(sx(0),sy(1)); ctx.closePath(); ctx.clip(); ctx.strokeStyle='rgba(122,92,62,0.35)'; ctx.lineWidth=1; const W=sx(1)-sx(0); for(let k=-W;k<W*2;k+=9){ ctx.beginPath(); ctx.moveTo(sx(0)+k,sy(1)); ctx.lineTo(sx(0)+k+W,sy(0)); ctx.stroke(); } ctx.restore(); ctx.strokeStyle=C.index; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(sx(1),sy(0)); ctx.lineTo(sx(0),sy(1)); ctx.stroke(); },
+  annotate:(ctx,sx,sy,G)=>{
+    ctx.font='italic 600 15px "Fraunces", Georgia, serif'; ctx.textBaseline='middle';
+    ctx.fillStyle=C.index; ctx.textAlign='center'; ctx.fillText('impossible: p + q > 1', sx(0.72), sy(0.72));
+    ctx.fillStyle=C.paper; ctx.textAlign='left'; ctx.fillText('player 2 favoured', sx(0.05), sy(0.75));
+    ctx.fillStyle=C.ink; ctx.textAlign='right'; ctx.fillText('player 1 favoured', sx(0.95), sy(0.05)+(-14));
+        // the reader's ray and markers
+    const [rp,rq]=D.ray, s0=rp+rq, ux=rp/s0, uy=rq/s0;
+    ctx.save(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.6; ctx.setLineDash([1,0]); ctx.beginPath(); ctx.moveTo(sx(0),sy(0)); ctx.lineTo(sx(ux),sy(uy)); ctx.stroke(); ctx.restore();
+    const base=H.closedMean(D.a/2,D.a,ux,uy);
+    [[1,'×1'],[0.5,'×2'],[0.2,'×5']].forEach(([s,lab])=>{ const x=sx(ux*s), y=sy(uy*s); ctx.fillStyle=C.paper; ctx.strokeStyle=C.ink; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(x,y,6,0,7); ctx.fill(); ctx.stroke();
+      const t=`r = ${(1-s).toFixed(1)}: length ${lab}`, tw=ctx.measureText(t).width, left= uy>ux; ctx.font=MONO; ctx.textAlign=left?'left':'right'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(237,231,211,0.94)'; ctx.fillRect(left?x+10:x-10-tw-6, y-8, tw+6, 16); ctx.fillStyle=C.ink; ctx.fillText(t, left?x+13:x-13, y); });
+  },
+  hover:(p,q)=>{ if(p+q>1) return `p = ${p.toFixed(3)}, q = ${q.toFixed(3)}: p + q > 1, impossible.`; const P=pWinMid(p,q,D.a), T=H.closedMean(D.a/2,D.a,p,q); return `p = <b>${p.toFixed(3)}</b>, q = <b>${q.toFixed(3)}</b>, draws r = ${(1-p-q).toFixed(3)}<br>q/p = ${(q/p).toFixed(3)} · P(player 1 wins) = <b>${pct(P)}</b> · E[T] = <b>${fe(T)}</b> bets`; },
+  click:(p,q)=>{ if(p+q<=1 && p>0 && q>0){ D.ray=[p,q]; renderD(); } }
+});
+function renderD(){
+  $('dA').value=D.a; $('dAN').value=D.a;
+  const [rp,rq]=D.ray, s0=rp+rq, up=rp/s0, uq=rq/s0, P=pWinMid(up,uq,D.a), base=H.closedMean(D.a/2,D.a,up,uq);
+  $('dLive').innerHTML=`Ray q/p = <b>${(uq/up).toFixed(3)}</b>: player 1 wins <b>${pct(P)}</b> at every point on it.<br>`+
+    [[0,1],[0.5,0.5],[0.8,0.2]].map(([r,s])=>`r = ${r.toFixed(1)} (p = ${(up*s).toFixed(3)}, q = ${(uq*s).toFixed(3)}): E[T] = <b>${fe(base/s)}</b> bets`).join('<br>');
+  mapD.render();
+}
+function setDA(a){ D.a=Math.min(200,Math.max(4,2*Math.round((+a||20)/2))); mapD.img=null; renderD(); }
+
+/* ---------- map 3: bold play ---------- */
+function boldQ(x,p){ const q=1-p; let mult=1, acc=0; for(let k=0;k<64;k++){ if(x<=0) return acc; if(x>=1) return acc+mult; if(x<0.5){ mult*=p; x*=2; } else { acc+=mult*p; mult*=q; x=2*x-1; } if(mult<1e-13) break; } return acc; }
+const TIMID_A=100;
+const mapB=makeMap({id:'bMap', readout:'bHover', x0:0, x1:1, y0:0.05, y1:0.5, nx:520, ny:230,
+  f:(s,p)=>boldQ(s,p),
+  levels:[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9].map(v=>({v, heavy:v===0.1||v===0.5||v===0.9, lab:Math.round(v*100)+'%', at:()=>[v+0.015, 0.34]})),
+  xt:[0,0.25,0.5,0.75,1], xf:v=>Math.round(v*100)+'%', xl:'starting money as a share of the target, x',
+  yt:[0.05,0.1,0.2,0.3,0.4,0.5], yf:v=>v.toFixed(2), yl:'coin, p',
+  overlay:(ctx,sx,sy)=>{ const pts=[]; for(let k=0;k<=200;k++){ const p=0.05+0.45*k/200; pts.push([sx(Math.min(1,jStar(p,TIMID_A)/TIMID_A)), sy(p)]); } line(ctx,pts,C.ink,1.8,[7,5]);
+    ctx.font=MONO; const y=sy(0.29), x=sx(jStar(0.29,TIMID_A)/TIMID_A); const t='£1 bets: even money', tw=ctx.measureText(t).width; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='rgba(237,231,211,0.94)'; ctx.fillRect(x-10-tw-6,y-8,tw+6,16); ctx.fillStyle=C.ink; ctx.fillText(t,x-13,y); },
+  annotate:(ctx,sx,sy,G)=>{
+    ctx.font='italic 600 15px "Fraunces", Georgia, serif'; ctx.textBaseline='middle';
+    ctx.fillStyle=C.paper; ctx.textAlign='left'; ctx.fillText('hopeless', G.L+14, sy(0.12));
+    ctx.fillStyle=C.ink; ctx.textAlign='left'; ctx.fillText('fair coin: chance = share', G.L+14, sy(0.5)+16);
+    ctx.font=MONO; const x=sx(0.5), y=sy(0.47); ctx.fillStyle=C.ink; ctx.beginPath(); ctx.arc(x,y,4,0,7); ctx.fill();
+    const t= G.iw>560 ? 'half the target, p = 0.47: bold 47%, £1 bets 0.25%' : 'bold 47% · £1 bets 0.25%', tw=ctx.measureText(t).width; ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-5,y); ctx.lineTo(x-26,y+24); ctx.stroke();
+    ctx.textAlign='right'; ctx.fillStyle='rgba(237,231,211,0.94)'; ctx.fillRect(x-30-tw-3,y+16,tw+6,16); ctx.fillStyle=C.ink; ctx.fillText(t,x-30,y+24);
+  },
+  hover:(s,p)=>{ const Q=boldQ(s,p), T=H.winProb(s*TIMID_A,TIMID_A,p,1-p); return `start with <b>${(s*100).toFixed(1)}%</b> of the target, p = <b>${p.toFixed(3)}</b><br>bold play: <b>${pct(Q)}</b> · £1 bets (target £100): <b>${pct(T)}</b>`; }
+});
+let BP=0.3;
+function drawStairs(){
+  const cv=$('bStairs'); if(!cv.clientWidth) return;
+  const {ctx,w,h}=setup(cv), half=w/2;
+  const panel=(x0,wid,xmax,ys,title)=>{
+    ctx.save(); ctx.translate(x0,0);
+    const ax=axes(ctx,wid,h,{x0:0,x1:xmax,y0:0,y1:1,L:36,R:8,T:20,B:30,nx:4,ny:4,xf:v=>+(v).toPrecision(3)+'',yf:v=>+v.toPrecision(2)+''});
+    if(xmax===1){ line(ctx,[[ax.sx(0),ax.sy(0)],[ax.sx(1),ax.sy(1)]],C.contour,1,[2,3]); const tp=[]; for(let k=0;k<=200;k++){ const s=k/200; tp.push([ax.sx(s),ax.sy(H.winProb(s*TIMID_A,TIMID_A,BP,1-BP))]); } line(ctx,tp,C.teal,1.6,[6,4]); }
+    const N=Math.max(400,Math.round(ax.iw*3)), pts=[]; for(let k=0;k<=N;k++){ const s=xmax*k/N; pts.push([ax.sx(s),ax.sy(Math.min(1,boldQ(s,BP)*ys))]); } line(ctx,pts,C.ink,1.6);
+    ctx.font=MONO; ctx.fillStyle=C.index; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(title, ax.L+4, 2);
+    ctx.restore();
+  };
+  panel(0,half-6,1,1,'Q(x), p = '+BP.toFixed(3));
+  panel(half+6,half-6,0.125,1/Math.pow(BP,3),'Q(x) on [0, 1/8], ×1/p³ up');
+}
+function setBP(v){ BP=Math.min(0.5,Math.max(0.05,+v||0.3)); $('bP').value=BP; $('bPN').value=BP; drawStairs(); }
+
+/* ---------- glue ---------- */
+function renderAtlas(){ if($('tab-atlas').hidden) return; setA(A.p,A.a); renderD(); mapB.render(); setBP(BP); }
+window.__atlasRender=renderAtlas;
+$('aP').addEventListener('input',e=>setA(e.target.value,A.a)); $('aPN').addEventListener('change',e=>setA(e.target.value,A.a));
+$('aA').addEventListener('input',e=>setA(A.p, 20*Math.pow(100,+e.target.value/1000))); $('aAN').addEventListener('change',e=>setA(A.p,e.target.value));
+$('dA').addEventListener('input',e=>setDA(e.target.value)); $('dAN').addEventListener('change',e=>setDA(e.target.value));
+$('bP').addEventListener('input',e=>setBP(e.target.value)); $('bPN').addEventListener('change',e=>setBP(e.target.value));
+let rz3=null; addEventListener('resize',()=>{ clearTimeout(rz3); rz3=setTimeout(renderAtlas,150); });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(renderAtlas);
+if(!$('tab-atlas').hidden) renderAtlas();
 }
 }
 </script>
