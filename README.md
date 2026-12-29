@@ -39,6 +39,19 @@ Three contour maps, each drawn exactly from the formulas, with hover readouts:
 - **Draws** (p × q, with r = 1 − p − q): every who-wins contour is a ray from the origin, because only q/p matters. Duration contours cut across the rays. Click to set your own ray.
 - **Bold play** (share of target × coin): bold play's success probability is Salem's singular function, so its contours are fractal. A dashed line shows where £1 bets reach even money, and staircase charts show the self-similarity Q(x/8) = p³Q(x).
 
+### Fourth tab: the first return (`#return`)
+
+Takes the two barriers away and asks whether the walk ever gets back to where it started. Six animated pictures follow Section 8.2 of M343 Book 3, in the book's order:
+
+1. **Two questions about one walk.** First returns (f) add up to a probability. Visits (u) add up to an average count, which is why U(s) isn't a p.g.f.
+2. **Cut every walk at its first return.** All 20 six-step walks that end at home, cut and sorted into piles of 2 × 6, 2 × 2 and 4 × 1. That is u₆ = f₂u₄ + f₄u₂ + f₆u₀.
+3. **The s is only a time stamp.** F(s)U(s) as a multiplication table, with everything that finishes at the same time on one diagonal.
+4. **Every total is rebuilt except the first.** The diagonals refill every uₙ apart from the 1 at the start, so F(s)U(s) = U(s) − 1.
+5. **Roll out the 1.** A strip of area (1 − F)·U = 1 gets longer and thinner as s rises to 1, so f = 1 exactly when Σuₙ is infinite.
+6. **Only the fair walk is sure to come home.** Slide the coin: f = 1 − |p − q| and Σuₙ = 1/|p − q|.
+
+Underneath: the same result from the geometric series 1 + f + f² + …, where Section 8.3 goes next, and what is exact. Pictures 2 to 5 are exact. The forty walks in pictures 1 and 6 are simulated from a fixed seed, so they look the same on every visit.
+
 ## Build
 
 None. `index.html` is a single self-contained page. It links the house Tunnel style (`tokens.css`, `tunnel-figure.js`) from the [cuddly-lamp](https://github.com/nihilisticiconoclast/cuddly-lamp) CDN and KaTeX from cdnjs. If either CDN fails to load, the page still works, with fallback styling and the maths shown as raw TeX.

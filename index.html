@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gambler's Ruin — a random-walk bench</title>
-<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, plus a second tab on linear second-order recurrence relations with beads on a string, characteristic roots, a shooting demo and a logistic phase map, and a third tab of contour maps: head start needed, draws as rays from the origin, and bold play's fractal staircase. Contour-map paper style.">
+<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, plus a second tab on linear second-order recurrence relations with beads on a string, characteristic roots, a shooting demo and a logistic phase map, a third tab of contour maps: head start needed, draws as rays from the origin, and bold play's fractal staircase, and a fourth tab of six animated pictures showing why a fair walk always comes home, by the first-return and generating-function argument. Contour-map paper style.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nihilisticiconoclast/cuddly-lamp@main/assets/tokens.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -129,6 +129,68 @@
   .atlasmap{height:580px} #bStairs{height:240px;margin-top:.6rem}
   .maph{font-size:clamp(1.6rem,2.6vw,2.3rem);margin:.2rem 0 1rem}
   @media (max-width:700px){.atlasmap{height:440px}}
+  /* ---------- fourth tab: the first return. Scoped to #tab-return so nothing here reaches the other tabs.
+     Red (--route) is only ever a first return, teal is any visit home, amber is a first return followed by a fresh walk,
+     and hatching is the start of the walk, the 1. ---------- */
+  @media (max-width:640px){.tabs{gap:clamp(.7rem,4vw,1.2rem);justify-content:space-between} .tabs a{font-size:1.12rem;line-height:1.3}}
+  #tab-return .katex{color:inherit;font-size:1.08em}
+  #tab-return .eq{overflow-x:auto;overflow-y:hidden}
+  #tab-return .eq .katex{font-size:clamp(15.6px,5.1vw,20.5px)}
+  #tab-return .eq .katex-display{margin:.55em 0;text-align:left}
+  #tab-return .eq .katex-display>.katex{text-align:left}
+  #tab-return .player{display:grid;grid-template-areas:"stage" "text" "bar";scroll-margin-top:8px;margin-top:1.6rem;padding-top:1.6rem;border-top:1px solid var(--hair)}
+  #tab-return .stage{grid-area:stage;scroll-margin-top:8px} #tab-return .steps{grid-area:text} #tab-return .bar{grid-area:bar}
+  #tab-return .say{font:560 18px/1.24 var(--font-display);min-height:2.5em;margin:0 0 6px;max-width:none;display:flex;align-items:flex-end}
+  #tab-return .say .katex{font-size:1.05em}
+  #tab-return canvas{height:clamp(340px,50vh,440px);touch-action:pan-y}
+  #tab-return .coin{border-top:1px solid var(--hair);padding-top:8px;margin-top:6px}
+  #tab-return .coin label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 18px;font-size:15px}
+  #tab-return .coin output{font:500 15px/1.5 var(--font-data)}
+  #tab-return input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:44px;cursor:pointer;display:block}
+  #tab-return input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--index)}
+  #tab-return input[type=range]::-moz-range-track{height:2px;background:var(--index)}
+  #tab-return input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:28px;margin-top:-13px;border-radius:0;background:var(--ink);border:3px solid var(--paper);outline:1px solid var(--ink)}
+  #tab-return input[type=range]::-moz-range-thumb{width:14px;height:24px;border-radius:0;background:var(--ink);border:3px solid var(--paper);outline:1px solid var(--ink)}
+  #tab-return .time{position:relative;height:44px}
+  #tab-return .segs{position:absolute;inset:19px 9px auto;display:flex;gap:4px;height:6px}
+  #tab-return .segs i{flex:1;background:color-mix(in srgb,var(--contour) 28%,transparent)}
+  #tab-return .segs b{display:block;height:100%;width:0;background:var(--contour)}
+  #tab-return #frTime{position:absolute;inset:0}
+  #tab-return #frTime::-webkit-slider-runnable-track{background:none} #tab-return #frTime::-moz-range-track{background:none}
+  #tab-return #frTime::-webkit-slider-thumb{width:14px;height:24px;margin-top:-11px}
+  #tab-return .steps{list-style:none;margin:6px 0 0;padding:0}
+  #tab-return .ttl{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;font:560 25px/1.12 var(--font-display)}
+  #tab-return .ttl::before{content:attr(data-n) ". ";color:var(--contour)}
+  #tab-return .ttl:focus-visible{outline:2px solid var(--incident);outline-offset:3px}
+  #tab-return .body{padding-top:2px}
+  #tab-return .body p,#tab-return .more p{margin-bottom:.85em}
+  #tab-return .ref{font:400 13.5px/1.45 var(--font-data);color:var(--contour)}
+  #tab-return.js .steps li:not(.on){display:none}
+  #tab-return.js .ttl{pointer-events:none}
+  #tab-return .bar{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:auto 1fr 1.3fr;gap:10px;background:var(--paper);border-top:1px solid var(--hair);padding:10px 0 12px;margin-top:8px}
+  #tab-return .bar .btn{min-height:46px;font-size:1rem;font-weight:600;touch-action:manipulation}
+  #tab-return .bar .btn:disabled{opacity:.38;cursor:default}
+  #tab-return .more{display:grid;gap:34px clamp(30px,4vw,72px);margin-top:44px;padding-top:30px;border-top:1px solid var(--hair)}
+  #tab-return .more h3{font-size:clamp(1.6rem,1.2rem + 1.2vw,2.2rem);margin-bottom:.5em}
+  #tab-return .stairs{display:grid;gap:16px;margin:16px 0 14px}
+  #tab-return .stair b{font:560 19px/1.2 var(--font-display)}
+  #tab-return .stair div{display:flex;align-items:flex-end;gap:2px;height:104px;margin:5px 0 4px;border-bottom:1.5px solid var(--ink)}
+  #tab-return .stair i{flex:1;background:var(--incident)}
+  #tab-return .stair i:nth-child(2){background:var(--route)}
+  #tab-return .stair i:first-child{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--contour) 50%,transparent) 5px 6px);outline:1.5px solid var(--ink);outline-offset:-1.5px}
+  #tab-return .stair span{font:400 14px/1.4 var(--font-data);color:var(--index)}
+  @media (min-width:1000px){
+    #tab-return .player{grid-template-columns:minmax(362px,29vw) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"text stage" "text bar";gap:0 clamp(28px,3.4vw,68px)}
+    #tab-return .say{font-size:clamp(23px,1.75vw,30px);min-height:1.3em}
+    #tab-return canvas{height:clamp(430px,calc(100vh - 330px),680px)}
+    #tab-return .steps{margin:0} #tab-return .steps li,#tab-return.js .steps li:not(.on){display:block;border-top:1px solid var(--hair);padding:11px 0 12px}
+    #tab-return .steps li:first-child{border-top:0;padding-top:4px}
+    #tab-return.js .steps li:not(.on) .body{display:none} #tab-return.js .ttl{pointer-events:auto}
+    #tab-return .steps li:not(.on) .ttl{font-size:19px;color:var(--contour)} #tab-return .steps li:not(.on) .ttl:hover{color:var(--ink)}
+    #tab-return .ttl{font-size:29px} #tab-return .body{padding-top:4px}
+    #tab-return .bar{position:static;border:0;grid-template-columns:120px 150px 190px;padding:4px 0;margin:0;align-self:start}
+    #tab-return .more{grid-template-columns:1.15fr 1.1fr .85fr}
+  }
   footer{margin-top:3rem;padding-top:1.4rem;border-top:1px solid var(--hair);display:flex;gap:1.4rem;align-items:center;font-family:var(--font-data);font-size:.8rem;color:var(--contour)}
   footer .sig{width:64px}
 </style>
@@ -151,7 +213,7 @@
   </div>
 </header>
 
-<nav class="tabs" aria-label="Views"><a href="#bench" data-tab="bench" aria-current="page">The bench</a><a href="#recurrence" data-tab="recurrence">The recurrence</a><a href="#atlas" data-tab="atlas">The atlas</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#bench" data-tab="bench" aria-current="page">The bench</a><a href="#recurrence" data-tab="recurrence">The recurrence</a><a href="#atlas" data-tab="atlas">The atlas</a><a href="#return" data-tab="return">The first return</a></nav>
 
 <div id="tab-bench">
 <section class="bench">
@@ -577,6 +639,96 @@
 </section>
 
 </div><!-- /tab-atlas -->
+
+<div id="tab-return" hidden>
+
+<section class="rhero">
+  <div>
+    <p class="eyebrow">M343 Book 3, Section 8.2</p>
+    <h2>A fair walk always comes home</h2>
+    <p class="lede">Take away the two barriers and nobody is ever ruined. The walk can wander for ever, so the question becomes whether it gets back to where it started. One sum settles it: a walk is certain to come home exactly when its average number of visits home is infinite. Six moving pictures show why, in the same order as the course text.</p>
+  </div>
+  <div>
+    <div class="tex" data-tex="f = 1 \;\Longleftrightarrow\; \sum_{n=0}^{\infty} u_n = \infty"></div>
+    <p class="caption">f is the chance that the walk ever comes home. u<sub>n</sub> is the chance that it is home at time n, so adding them all up gives the average number of visits, start included. This proves the claim in nugget 06 on the bench, that the fair walk comes back with probability 1.</p>
+  </div>
+</section>
+
+<section class="player" id="frPlayer" aria-label="Six moving pictures">
+  <div class="stage" id="frStage">
+    <p class="say" aria-live="polite"><span id="frSay">One walk. Each step goes up or down by 1.</span></p>
+    <canvas id="frCanvas" role="img" aria-label="Animated figure"></canvas>
+    <div class="coin" id="frCoin" hidden>
+      <label for="frP"><span>coin $p$ = <output id="frPv">0.50</output></span><span>$\textcolor{#C0432B}{f}$ = <output id="frFv">1.00</output></span><span>$\sum\uu{n}$ = <output id="frUv">∞</output></span></label>
+      <input type="range" id="frP" min="0.05" max="0.95" step="0.01" value="0.5">
+    </div>
+    <div class="time"><div class="segs" id="frSegs" aria-hidden="true"></div>
+      <input type="range" id="frTime" min="0" max="6" step="0.002" value="0" aria-label="Move through the six pictures"></div>
+  </div>
+
+  <ol class="steps">
+    <li class="on"><button class="ttl" type="button" data-n="1">Two questions about one walk</button><div class="body">
+      <div class="eq" data-mx="\begin{aligned}\ff{1}+\ff{2}+\ff{3}+\cdots&amp;=\textcolor{#C0432B}{f}\le 1\\ \uu{0}+\uu{1}+\uu{2}+\cdots&amp;=\text{average visits}\end{aligned}"></div>
+      <p>The red dots are first returns, and the chance of one at time $n$ is $f_n$. A walk can't have two first times, so these chances add up to a real probability: the chance of ever coming home.</p>
+      <p>Every dot is a visit, and the chance of one at time $n$, first or not, is $u_n$. A walk can have plenty of those, so these add up to the average number of visits, start included. That can be far bigger than 1, which is why $U(s)$ isn't a p.g.f.</p>
+      <p class="ref">In Book 3: the start of 8.2, where the events R₁, R₂, … are mutually exclusive</p></div></li>
+    <li><button class="ttl" type="button" data-n="2">Cut every walk at its first return</button><div class="body">
+      <div class="eq" data-mx="\begin{aligned}20&amp;=(2\times6)+(2\times2)+(4\times1)\\ \uu{6}&amp;=\ff{2}\,\uu{4}+\ff{4}\,\uu{2}+\ff{6}\,\uu{0}\end{aligned}"></div>
+      <p>At the cut, the walk is back where it began and it has no memory. The teal piece is simply a new walk that has to be home in the time left over.</p>
+      <p>That's why any red piece can go with any teal piece, and why each pile is a multiplication. There are 64 six-step walks altogether, so divide the counts by 64 to get the probabilities.</p>
+      <p class="ref">In Book 3: equation (8.1), here with n = 6</p></div></li>
+    <li><button class="ttl" type="button" data-n="3">The $s$ is only a time stamp</button><div class="body">
+      <div class="eq" data-mx="\begin{aligned}\FF\,\UU={}&amp;(\ff{2}s^2+\ff{4}s^4+\cdots)\\&amp;\times(\uu{0}+\uu{2}s^2+\uu{4}s^4+\cdots)\end{aligned}"></div>
+      <p>Multiplying two brackets means every term in the first times every term in the second. That's this whole table.</p>
+      <p>You never need a value for $s$ here. Its powers add, so a 2-step piece and a 4-step piece make something marked 6, and everything that finishes at time 6 can be picked out along one diagonal.</p>
+      <p class="ref">In Book 3: equation (8.4). Odd times are all zero for this walk, so the table skips them</p></div></li>
+    <li><button class="ttl" type="button" data-n="4">Every total is rebuilt except the first</button><div class="body">
+      <div class="eq" data-mx="\FF\,\UU=\UU-1"></div>
+      <p>Each diagonal is picture 2 again for a different finishing time, so its pieces add up to exactly $u_n$.</p>
+      <p>The product gives back all of $U(s)$ apart from its first term, the 1. That 1 is the start. The walk is home at time 0, but it hasn't <em>returned</em>.</p>
+      <p class="ref">In Book 3: the lines just after (8.4)</p></div></li>
+    <li><button class="ttl" type="button" data-n="5">Roll out the 1</button><div class="body">
+      <div class="eq" data-mx="\begin{aligned}\FF&amp;=1-\frac{1}{\UU}\\ \textcolor{#C0432B}{f}&amp;=1-\frac{1}{\sum\uu{n}}\quad\text{when }s=1\end{aligned}"></div>
+      <p>The hatched strip always has area 1, so a longer strip is a thinner one.</p>
+      <p>At $s=1$ the stamps vanish. The length is now the average number of visits, and the strip's thickness is $1-f$, the chance of never coming home. It can only thin away to nothing if the ribbon never ends.</p>
+      <p class="ref">In Book 3: the green box, f = 1 if and only if the sum of the u's is infinite</p></div></li>
+    <li><button class="ttl" type="button" data-n="6">Only the fair walk is sure to come home</button><div class="body">
+      <div class="eq" data-mx="\textcolor{#C0432B}{f}=1-|p-q|\qquad\sum\uu{n}=\frac{1}{|p-q|}"></div>
+      <p>With a biased coin the walk drifts away. The dots stop, the ribbon has an end, and the strip has some thickness. At $p=0.6$ that means a 0.8 chance of coming home and 5 visits on average, counting the start.</p>
+      <p>There's a reason length times thickness is always 1. A walk that leaves for good has exactly one last visit. So the average number of visits, times the chance that a visit is the last, has to come to 1.</p>
+      <p class="ref">In Book 3: the formula quoted from 7.1, which 8.3 reaches again by algebra</p></div></li>
+  </ol>
+
+  <div class="bar" role="group" aria-label="Playback"><button class="btn" id="frBack" type="button">Back</button><button class="btn" id="frPlay" type="button">Play</button><button class="btn btn--ink" id="frNext" type="button">Next</button></div>
+</section>
+
+<section class="more">
+  <div>
+    <h3>The same result, no algebra</h3>
+    <p>Every visit home is a fresh start with the same chance $f$ of another. So out of all walks, a share $f$ get a second visit, $f^2$ get a third, $f^3$ a fourth. Add those shares to the start and you have the average number of visits.</p>
+    <div class="stairs" id="frStairs"></div>
+    <div class="eq" data-mx="1+f+f^2+f^3+\cdots=\frac{1}{1-f}"></div>
+    <p>It's picture 6 with every row of dots pushed up against the left edge, counting down each column. The total is only infinite if the steps never get smaller, which means $f=1$.</p>
+  </div>
+  <div>
+    <h3>What 8.3 does next</h3>
+    <p>For a simple walk, home at time $2m$ means $m$ steps up and $m$ down, in any order. The $s^{2m}$ is the usual $s^n$ with the odd times left out.</p>
+    <div class="eq" data-mx="\begin{aligned}\UU&amp;=\sum_{m=0}^{\infty}\binom{2m}{m}(pq)^m s^{2m}\\&amp;=\frac{1}{\sqrt{1-4pq\,s^2}}\end{aligned}"></div>
+    <p>That last step is a binomial series, which is why the expansion of $(1+x)^n$ turns up in Section 8.3. Picture 5 then hands you $F(s)$ for free:</p>
+    <div class="eq" data-mx="\FF=1-\sqrt{1-4pq\,s^2}"></div>
+    <p>Expand it as a series and each first-return probability is a simple fraction of the matching return probability:</p>
+    <div class="eq" data-mx="\ff{2m}=\frac{\uu{2m}}{2m-1}"></div>
+    <p>Test it on picture 2. Twenty walks are home at time 6, and 20 ÷ 5 = 4 of them are there for the first time: the last pile.</p>
+  </div>
+  <div>
+    <h3>What's exact here</h3>
+    <p>Pictures 2 to 5 are exact, for a fair walk. The twenty walks are all of them, and every height and length is worked out from the true probabilities.</p>
+    <p>The forty walks in pictures 1 and 6 are simulated, from a fixed seed chosen to be typical, and stop after 200 steps. A couple of the fair ones haven't made it home by then. The ribbon in picture 6 comes from the formula, not from those forty.</p>
+    <p>One step is taken on trust, and the course text says so too: setting $s=1$ inside an infinite sum. It's safe here because no term is negative, so the totals can only climb towards their limit as $s$ rises.</p>
+  </div>
+</section>
+
+</div><!-- /tab-return -->
 
 
 <footer>
@@ -1235,16 +1387,17 @@ changed();
 const $ = id => document.getElementById(id);
 const Hh = window.RUIN_H;
 
-/* ---------- tabs (hash routed: #bench, #recurrence) ---------- */
+/* ---------- tabs (hash routed: #bench, #recurrence, #atlas, #return) ---------- */
 let first2 = true;
 function showTab(name){
-  const TABS=['bench','recurrence','atlas'], t = TABS.includes(name) ? name : 'bench';
+  const TABS=['bench','recurrence','atlas','return'], t = TABS.includes(name) ? name : 'bench';
   TABS.forEach(k=>{ const el=$('tab-'+k); if(el) el.hidden = k!==t; });
   document.querySelectorAll('.tabs a').forEach(a=>{ if(a.dataset.tab===t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if(t!=='recurrence') setPlay(false);
+  if(window.__returnShow) window.__returnShow(t==='return');
   if(t==='bench'){ if(window.__ruinRender) window.__ruinRender(); }
   else if(t==='atlas'){ if(window.__atlasRender) window.__atlasRender(); }
-  else { drawAll2(); if(first2){ first2=false; setPlay(true); } else if(Hh && R.u && maxErr()>1e-7) setPlay(true); }
+  else if(t==='recurrence'){ drawAll2(); if(first2){ first2=false; setPlay(true); } else if(Hh && R.u && maxErr()>1e-7) setPlay(true); }
 }
 
 if(!Hh){ addEventListener('hashchange',()=>showTab(location.hash.slice(1))); showTab(location.hash.slice(1)); }
@@ -1772,6 +1925,247 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(renderAtlas);
 if(!$('tab-atlas').hidden) renderAtlas();
 }
 }
+</script>
+<script>
+/* ---------- fourth tab: the first return ---------- */
+(()=>{
+'use strict';
+const root=document.getElementById('tab-return'),$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
+root.classList.add('js');
+
+/* ---------- maths in the text ---------- */
+const mac={'\\ff':'\\textcolor{##C0432B}{f_{#1}}','\\uu':'\\textcolor{##3E7C8C}{u_{#1}}','\\FF':'\\textcolor{#C0432B}{F(s)}','\\UU':'\\textcolor{#3E7C8C}{U(s)}'};
+/* ## is a literal # inside a macro that takes an argument */
+const tex=(t,d)=>{try{return katex.renderToString(t,{displayMode:!!d,throwOnError:false,macros:{...mac}})}catch(e){return t.replace(/\\ff\{(.+?)\}/g,'f_$1').replace(/\\uu\{(.+?)\}/g,'u_$1').replace(/\\FF/g,'F(s)').replace(/\\UU/g,'U(s)').replace(/</g,'&lt;')}};
+/* a symbol keeps its following full stop or comma on the same line */
+const inl=h=>h.replace(/\$([^$]+)\$([.,:;)]?)/g,(_,t,e)=>e?`<span style="white-space:nowrap">${tex(t)}${e}</span>`:tex(t));
+for(const e of $$('[data-mx]'))e.innerHTML=tex(e.dataset.mx,1);
+for(const e of $$('.steps p,.ttl,.more p,.coin span'))if(e.innerHTML.includes('$'))e.innerHTML=inl(e.innerHTML);
+
+/* ---------- numbers: a fair walk, exact ---------- */
+const bin=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const u=n=>n%2?0:bin(n,n/2)/2**n, f=n=>n<2||n%2?0:u(n)/(n-1);
+
+/* the twenty walks home at time 6, as first piece + second piece */
+const FIRST={2:['UD','DU'],4:['UUDD','DDUU'],6:['UUUDDD','UUDUDD','DDDUUU','DDUDUU']};
+const THEN={2:['UDUD','UDDU','DUUD','DUDU','UUDD','DDUU'],4:['UD','DU'],6:['']};
+const KS=[2,4,6], W20=[];
+for(const k of KS)FIRST[k].forEach((l,a)=>THEN[k].forEach((r,b)=>W20.push({k,a,b,l,r,w:l+r})));
+[...W20].sort((a,b)=>a.w<b.w?1:-1).forEach((o,i)=>o.i=i);
+
+/* forty simulated walks; the same dice for every coin, so the picture drains as p moves */
+const N=40,T=200,HERO='UUDUDDDUDDUDUUUDDUDDUUDD';
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rand=rng(36286),dice=Array.from({length:N},()=>Array.from({length:T},rand));
+for(let i=0;i<24;i++)dice[0][i]=HERO[i]==='U'?dice[0][i]*.5:.5+dice[0][i]*.5;
+const memo=new Map();
+const rows=p=>{const key=p.toFixed(3);if(!memo.has(key)){
+  const R=dice.map((d,id)=>{let x=0;const v=[];d.forEach((z,i)=>{x+=z<p?1:-1;if(!x)v.push(i+1)});return{id,v}});
+  R.sort((a,b)=>(a.v[0]??1e9)-(b.v[0]??1e9)||(a.v[1]??1e9)-(b.v[1]??1e9)||a.id-b.id);
+  memo.set(key,{R,hits:R.filter(r=>r.v.length).length})}
+  return memo.get(key)};
+
+/* ---------- drawing kit ---------- */
+const C={paper:'#EDE7D3',ink:'#4A3823',contour:'#7A5C3E',index:'#5A4225',teal:'#3E7C8C',amber:'#E0922B',red:'#C0432B'};
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,k)=>a+(b-a)*k;
+const io=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2, lin=(t,a,b)=>clamp((t-a)/(b-a)), seg=(t,a,b)=>io(lin(t,a,b));
+const mixR=(A,B,k)=>({x:mix(A.x,B.x,k),y:mix(A.y,B.y,k),w:mix(A.w,B.w,k),h:mix(A.h,B.h,k)});
+const cv=$('#frCanvas'),g=cv.getContext('2d');let W=0,H=0;
+const FT={sans:'"Public Sans",system-ui,sans-serif',serif:'Fraunces,Georgia,serif',mono:'"IBM Plex Mono",ui-monospace,monospace'};
+const fade=(a,fn)=>{if(a<=0)return;const o=g.globalAlpha;g.globalAlpha=o*a;fn();g.globalAlpha=o};
+const box=(r,fill,stroke,lw=1)=>{if(fill){g.fillStyle=fill;g.fillRect(r.x,r.y,r.w,r.h)}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.strokeRect(r.x,r.y,r.w,r.h)}};
+const ln=(x1,y1,x2,y2,col,lw=1,dash=[])=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash);g.stroke();g.setLineDash([])};
+const dot=(x,y,r,fill,stroke,lw=1.4)=>{g.beginPath();g.arc(x,y,Math.max(0,r),0,6.2832);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}};
+const put=(s,x,y,col,halo)=>{if(halo){g.lineJoin='round';g.strokeStyle=C.paper;g.lineWidth=halo;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)};
+const tx=(s,x,y,{size=14,font='sans',w=400,it=0,al='left',col=C.ink,halo=0}={})=>{g.font=`${it?'italic ':''}${w} ${size}px ${FT[font]}`;g.textAlign=al;put(s,x,y,col,halo);g.textAlign='left'};
+const place=(s,x,y,size,col,al='left',halo=5)=>tx(s,x,y,{size,font:'serif',w:480,it:1,col,al,halo});
+/* tiny TeX: letters, _ and ^, set in KaTeX's own fonts so labels match the equations */
+const INK={f:C.red,F:C.red,u:C.teal,U:C.teal,s:C.index};
+const parse=s=>{const o=[];let i=0;const grab=()=>{if(s[i]==='{'){const j=s.indexOf('}',i),r=s.slice(i+1,j);i=j+1;return r}return s[i++]};
+  while(i<s.length){const k={t:s[i++]};while(s[i]==='_'||s[i]==='^'){const d=s[i++];k[d]=grab()}o.push(k)}return o};
+const mf=(t,z)=>/[a-zA-Z]/.test(t)?`italic ${z}px KaTeX_Math,"Times New Roman",serif`:`${z}px KaTeX_Main,"Times New Roman",serif`;
+const m=(s,x,y,size,{al='center',col,halo=0}={})=>{const tk=parse(s),z=size*.7;let w=0;
+  for(const k of tk){if(k.t===' '){k.a=size*.2;k.b=0}else{g.font=mf(k.t,size);k.a=g.measureText(k.t).width;k.b=0;
+    for(const d of'_^')if(k[d]){g.font=mf(k[d],z);k.b=Math.max(k.b,g.measureText(k[d]).width+size*.05)}}w+=k.a+k.b}
+  let cx=al==='center'?x-w/2:al==='right'?x-w:x,last=C.ink;
+  for(const k of tk){if(k.t!==' '){const c=col||INK[k.t]||(/[(s)]/.test(k.t)?last:C.ink);if(!/[(s)]/.test(k.t))last=c;
+      g.font=mf(k.t,size);put(k.t,cx,y,c,halo);
+      if(k._){g.font=mf(k._,z);put(k._,cx+k.a,y+size*.2,c,halo)}if(k['^']){g.font=mf(k['^'],z);put(k['^'],cx+k.a+size*.03,y-size*.38,c,halo)}}
+    cx+=k.a+k.b}return w};
+const hatch=r=>{box(r,C.paper);g.save();g.beginPath();g.rect(r.x,r.y,r.w,r.h);g.clip();g.strokeStyle=rgba(C.contour,.5);g.lineWidth=1;g.beginPath();
+  for(let x=r.x-r.h;x<Math.min(r.x+r.w,W+4);x+=8){g.moveTo(x,r.y+r.h);g.lineTo(x+r.h,r.y)}g.stroke();g.restore();box(r,null,C.ink,1.6)};
+const stamp=(n,x,y,r)=>{dot(x,y,r,rgba(C.paper,.82),C.index,1.2);m(`s^${n}`,x,y+r*.36,r*1.12,{col:C.index})};
+/* part of a walk, from step a to step b (fractions allowed) */
+const trace=(w,a,b,X,Y,col,lw)=>{let h=0;const hs=[0];for(const c of w)hs.push(h+=c==='U'?1:-1);const at=n=>{const i=Math.min(w.length-1,Math.floor(n));return hs[i]+(hs[i+1]-hs[i])*(n-i)};
+  if(b<=a)return;g.beginPath();g.moveTo(X(a),Y(at(a)));for(let n=Math.floor(a)+1;n<b;n++)g.lineTo(X(n),Y(hs[n]));g.lineTo(X(b),Y(at(b)));g.strokeStyle=col;g.lineWidth=lw;g.lineJoin=g.lineCap='round';g.stroke()};
+
+/* ---------- 1. home, or home for the first time ---------- */
+const raster=(p,x0,x1,show,top,rh,front,only,a)=>{const X=n=>x0+n*(x1-x0)/show,r=Math.min(rh*.42,(x1-x0)/show*.86);
+  rows(p).R.forEach((w,i)=>{if(only===w.id)return;const y=top+(i+.5)*rh;fade(a,()=>{dot(X(0),y,r*.86,null,C.ink,1.1);
+    w.v.forEach((n,j)=>{if(n<=front&&n<=show)dot(X(n),y,r,j?C.teal:C.red)})})})};
+function s1(t){const P=W<560,show=P?60:100,x0=P?10:24,xr=P?10:24,top=P?14:20,rh=(H-top-(P?26:32))/N;
+  const k=seg(t,.42,.55),span=mix(24,show,k),X=n=>x0+n*(W-x0-xr)/span,y0=H*.36,v=Math.min(H*.125,74),Y=h=>y0-h*v;
+  const {R}=rows(.5),hi=R.findIndex(r=>r.id===0),yr=mix(H*.78,top+(hi+.5)*rh,k),pen=lin(t,.03,.36)*24,big=P?6:8;
+  fade(1-seg(t,.42,.5),()=>{ln(x0-6,y0,W-xr+6,y0,C.ink,1.6);place('home',X(1),y0+(P?22:27),P?17:21,C.contour);
+    trace(HERO,0,Math.min(pen,6),X,Y,C.red,P?3.6:4.6);if(pen>6)trace(HERO,6,pen,X,Y,C.teal,P?2.8:3.6);
+    ln(x0-6,yr,W-xr+6,yr,rgba(C.contour,.5),1);
+    fade(lin(t,.12,.16),()=>place('first return',X(6)+8,y0-12,P?18:23,C.red));fade(lin(t,.27,.31),()=>place('home again',X(16)+8,y0-12,P?18:23,C.teal));
+    fade(lin(t,.05,.09),()=>place('the same walk, dots only',x0-2,yr+(P?30:38),P?16:20,C.contour))});
+  if(k>0){const front=lin(t,.5,.84)*show;raster(.5,x0,W-xr,show,top,rh,front,0,seg(t,.47,.57));
+    if(front>0&&front<show)ln(X(front),top-4,X(front),top+N*rh+4,rgba(C.contour,.55),1);
+    fade(k,()=>{const yb=top+N*rh+(P?16:20);for(let n=0;n<=show;n+=20)tx(n?String(n):'time 0',X(n)-(n?0:5),yb,{size:13,font:'mono',col:C.contour,al:n?(n===show?'right':'center'):'left'})})}
+  const r=mix(big,Math.min(rh*.42,(W-x0-xr)/show*.86),k),front=lin(t,.5,.84)*show;
+  dot(X(0),yr,r*.86,k<1?C.paper:null,C.ink,1.3);
+  if(k<1)fade(1-k,()=>dot(X(0),y0,big*.8,C.paper,C.ink,1.5));
+  R[hi].v.forEach((n,j)=>{const col=j?C.teal:C.red;if(n<=24){if(pen<n)return;const d=lin(pen,n,n+1.6);fade(1-seg(t,.42,.5),()=>dot(X(n),y0,big,col));dot(X(n),mix(y0,yr,d*d),r*(d<1?1:1),col)}
+    else if(n<=show&&n<=front)dot(X(n),yr,r,col)});
+  fade(lin(t,.86,.92),()=>{const z=P?20:27,y=top+rh*17.1+z*.3;place('first returns',X(P?4.6:4),y,z,C.red);place('every later visit',X(show*(P?.45:.36)),y,z,C.teal);place('not home yet',X(P?3:2),top+rh*38+z*.25,z*.9,C.contour)})}
+
+/* ---------- 2. cut and sort the twenty walks ---------- */
+function piles(){const P=W<640,ti=P?18:30,gp=P?0:22,py=(H-2*ti-gp-(P?18:26))/8,px=P?Math.min(60,(W-6)/7):Math.min(140,(W-6)/7,py*1.9),o=P?0:(W-7*px)/2,y2=ti+3*py+ti+gp;
+  return{px,py,2:{x:o+px,y:ti+py,ty:P?12:18},4:{x:o+px,y:y2+py,ty:y2-6},6:{x:P?W-px*2.05-34:o+5*px,y:y2+py,ty:y2-6}}}
+const cells=(q,k)=>({x:q[k].x,y:q[k].y,w:THEN[k].length*q.px,h:FIRST[k].length*q.py});
+function s2(t){const P=W<640,q=piles(),nc=P?4:5,cw=W/nc,ch=(H-4)/(20/nc);
+  const gz0=Math.min((cw-14)/6.7,P?13:26),gv0=Math.min(ch/7.4,gz0*.86),gz1=(q.px-7)/6.9,gv1=Math.min(q.py/7,gz1);
+  for(const k of KS){const r=cells(q,k),a=seg(t,.60,.70);fade(a,()=>{box(r,rgba(C.amber,.26));
+      ln(r.x,r.y-q.py*.9,r.x,r.y+r.h,rgba(C.contour,.8),1);ln(r.x-q.px*.95,r.y,r.x+r.w,r.y,rgba(C.contour,.8),1);
+      place(k===2?'first home at time 2':'at time '+k,r.x-q.px+2,q[k].ty,P?16:22,C.red)});
+    fade(seg(t,.80,.90),()=>{const s=`${FIRST[k].length} × ${THEN[k].length} = ${FIRST[k].length*THEN[k].length}`,z=P?18:24;
+      if(k===2)m(s,r.x+r.w,q[k].ty,z,{al:'right'});else if(k===4)m(s,r.x+r.w/2,r.y+r.h+z*1.35,z);else m(s,r.x+r.w+(P?7:14),r.y+r.h/2+6,z-1,{al:'left'})})}
+  for(const o of W20){const c=seg(t,.17+.2*o.i/20,.23+.2*o.i/20),d=seg(t,.44+.08*o.i/20,.58+.08*o.i/20),draw=lin(t,.004*o.i,.05+.004*o.i);
+    const cx=mix((o.i%nc+.5)*cw,q[o.k].x+(o.b+.5)*q.px,d),cy=mix((Math.floor(o.i/nc)+.5)*ch+2,q[o.k].y+(o.a+.5)*q.py,d),z=mix(gz0,gz1,d),v=mix(gv0,gv1,d);
+    const gap=c*z*.7*(o.k<6?1:0),x0=cx-3*z-gap/2,X=n=>x0+n*z+(n>o.k?gap:0),X2=n=>x0+n*z+gap,Y=h=>cy-h*v,lw=mix(P?2.6:3.4,P?2:2.8,d),rd=mix(P?3:4.4,P?2.4:3.6,d);
+    ln(x0,cy,x0+6*z+gap,cy,rgba(C.contour,.55),1);
+    if(c<1)fade(1-c,()=>trace(o.w,0,6*draw,X,Y,C.index,lw));
+    fade(c,()=>{trace(o.w,0,o.k,X,Y,C.red,lw);if(o.k<6)trace(o.w,o.k,6,X2,Y,C.teal,lw);
+      fade(1-d,()=>ln(x0+o.k*z+gap/2,cy-v*2.9,x0+o.k*z+gap/2,cy+v*2.9,C.ink,1.2,[3,3]))});
+    if(draw>=1){dot(x0,cy,rd*.9,C.paper,C.index,1.2);fade(c,()=>dot(x0+o.k*z,cy,rd,C.red));if(o.k<6)dot(x0+6*z+gap,cy,rd,c>.5?C.teal:C.index);else if(c<1)fade(1-c,()=>dot(x0+6*z,cy,rd,C.index))}}
+  /* the pieces slide out to the edges, like the headings of a times table */
+  const e=seg(t,.68,.80);if(e>0)for(const k of KS){const z=gz1,v=gv1,lw=P?2:2.8,rd=P?2.4:3.6,gap=z*.7*(k<6?1:0);
+    fade(e,()=>{FIRST[k].forEach((w,a)=>{const cx=q[k].x+q.px/2,home=cx-3*z-gap/2,x=mix(home,q[k].x-q.px/2-k*z/2,e),y=q[k].y+(a+.5)*q.py;ln(x,y,x+k*z,y,rgba(C.contour,.55),1);trace(w,0,k,n=>x+n*z,h=>y-h*v,C.red,lw);dot(x,y,rd*.9,C.paper,C.index,1.2);dot(x+k*z,y,rd,C.red)});
+      THEN[k].forEach((w,b)=>{const n6=6-k,cx=q[k].x+(b+.5)*q.px,home=q[k].y+q.py/2,y=mix(home,q[k].y-q.py/2,e),x=mix(cx-3*z-gap/2+k*z+gap,cx-n6*z/2,e);if(!w){tx('done',cx,y+5,{size:P?13:15,al:'center',col:C.teal});return}
+        ln(x,y,x+n6*z,y,rgba(C.contour,.55),1);trace(w,0,n6,n=>x+n*z,h=>y-h*v,C.teal,lw);dot(x,y,rd*.9,C.paper,C.index,1.2);dot(x+n6*z,y,rd,C.teal)})})}}
+
+/* ---------- 3. the table, and 4. its diagonals as columns ---------- */
+const J=[2,4,6,8],K=[0,2,4,6];
+function grid(B){const P=W<640;let A,Z;
+  if(P){A={x:0,y:0,hc:64,hr:50,cw:(W-64)/4.22,ch:(H-50-44)/4.2};Z={x:0,y:0,hc:44,hr:24,cw:(W-44)/4.22,ch:(H*.46-24)/4.2}}
+  else{const cw=Math.min(158,(W-104)/4.3),ch=Math.min(100,(H-124)/4.3),cw2=Math.min(112,(W*.5-70)/4.3),ch2=Math.min(70,(H-110)/4.4);
+    A={x:(W-104-cw*4.3)/2,y:0,hc:104,hr:64,cw,ch};Z={x:0,y:H*.5-(44+ch2*4.2)/2,hc:62,hr:44,cw:cw2,ch:ch2}}
+  const q={};for(const k in A)q[k]=mix(A[k],Z[k],B);q.cell=(j,k)=>({x:q.x+q.hc+k/2*q.cw,y:q.y+q.hr+(j/2-1)*q.ch,w:q.cw,h:q.ch});return q}
+const heat=(j,k)=>.2+.72*Math.sqrt(f(j)*u(k)/.5);
+function table(q,on,{a=1,z=P0(),st=1,hi=0,cap=0,mark=()=>1}={}){const big=q.ch>44;
+  fade(a*cap,()=>{const P=W<640,y=q.y+(P?14:20),k=P?15:20;place('first',q.x+2,y,k,C.red);place('return ↓',q.x+2,y+k*1.05,k,C.red);place(P?'then home again, this much later →':'then home again, this much later →',q.x+q.hc+(P?8:14),y,k,C.teal)});
+  fade(a,()=>{for(const j of J)m(`f_${j} s^${j}`,q.x+q.hc/2,q.y+q.hr+(j/2-.5)*q.ch+z*.3,z);for(const k of K)m(k?`u_${k} s^${k}`:'u_0',q.x+q.hc+(k/2+.5)*q.cw,q.y+q.hr-z*.5,z);
+    for(let i=0;i<=4;i++){ln(q.x+(i?q.hc:0),q.y+q.hr+i*q.ch,q.x+q.hc+4.18*q.cw,q.y+q.hr+i*q.ch,rgba(C.contour,i?.35:.9),1);ln(q.x+q.hc+i*q.cw,q.y+(i?q.hr:2),q.x+q.hc+i*q.cw,q.y+q.hr+4.14*q.ch,rgba(C.contour,i?.35:.9),1)}});
+  for(const j of J)for(const k of K){const r=q.cell(j,k),n=j+k,o=on(n,j,k);if(o<=0){if(n>8)fade(a*.7,()=>m('⋯',r.x+r.w/2,r.y+r.h/2+5,z,{col:C.contour}));continue}
+    const i={x:r.x+1.5,y:r.y+1.5,w:r.w-3,h:r.h-3};fade(o,()=>{box(i,rgba(C.amber,heat(j,k)));m(`f_${j} u_${k}`,r.x+r.w/2,r.y+r.h*(big&&st?.40:.62),z,{col:C.ink});if(big&&st)fade(mark(n,j),()=>stamp(n,r.x+r.w/2,r.y+r.h*.70,Math.min(r.h*.215,17)));if(hi===n)box(i,null,C.ink,2.4)})}}
+const P0=()=>W<640?18:23;
+const sumOf=n=>J.filter(j=>j<=n).map(j=>`f_${j} u_${n-j}`).join(' + ');
+function s3(t){const P=W<640,q=grid(0),pq=piles(),z=P0(),a=seg(t,.10,.22),mv=seg(t,0,.17);
+  const when={6:.0,2:.50,4:.60,8:.84},cur=t<.5?0:t<.6?2:t<.72?4:t<.85?6:8;
+  table(q,n=>n>8?0:n===6?(t>=.17?1:0):lin(t,when[n],when[n]+.04),{a,z,hi:cur,cap:1,mark:(n,j)=>n!==6?1:j===2?lin(t,.41,.415):lin(t,.44,.48)});
+  if(t<.17)for(const k of KS){const r=mixR(cells(pq,k),q.cell(k,6-k),mv);box(r,rgba(C.amber,mix(.26,heat(k,6-k),mv)));fade(1-mv*1.4,()=>m(`${FIRST[k].length} × ${THEN[k].length}`,r.x+r.w/2,r.y+r.h/2+7,z,{col:C.ink}));fade(mv,()=>m(`f_${k} u_${6-k}`,r.x+r.w/2,r.y+r.h*.42,z,{col:C.ink}))}
+  /* one product: stamps 2 and 4 travel in and add up */
+  const e=lin(t,.27,.47);if(e>0&&e<1){const r=q.cell(2,4),cx=r.x+r.w/2,cy=r.y+r.h*.70,R=Math.min(r.h*.215,17),k=io(lin(e,.2,.72)),al=Math.min(1,e*8,(1-e)*8);
+    fade(al,()=>{box({x:q.x+1,y:r.y+1,w:q.hc-2,h:r.h-2},null,C.red,2.4);box({x:r.x+1,y:q.y+(P?20:27),w:r.w-2,h:q.hr-(P?21:28)},null,C.teal,2.4);box({x:r.x+1.5,y:r.y+1.5,w:r.w-3,h:r.h-3},null,C.ink,2.4)});
+    if(k>0&&k<1){stamp(2,mix(q.x+q.hc*.8,cx,k),mix(r.y+r.h/2,cy,k),R);stamp(4,mix(cx+q.cw*.2,cx,k),mix(q.y+q.hr*.6,cy,k),R)}
+    fade(lin(e,.66,.76)*al,()=>m('s^2 × s^4 = s^6',P?W/2:q.x+q.hc+2*q.cw,P?H-10:q.y+q.hr+4.14*q.ch+34,z*1.25))}
+  if(cur){const y=P?H-10:q.y+q.hr+4.14*q.ch+34;m(sumOf(cur)+` = u_${cur}`,P?W/2:q.x+q.hc+2*q.cw,y,cur===8&&P?z:z*1.12)}}
+function cols(){const P=W<640;if(P){const base=H-26,h1=H*.54-26-26;return{base,h1,w:W/5*.7,x:i=>W/5*(i+.15)}}
+  const x0=W*.55,pw=(W-x0)/5,base=H-52;return{base,h1:H-52-54,w:pw*.74,x:i=>x0+pw*(i+.13)}}
+const pieces=(c,n)=>{let y=c.base;return J.filter(j=>j<=n).map(j=>{const h=f(j)*u(n-j)*c.h1;y-=h;return{j,k:n-j,r:{x:c.x(n/2),y,w:c.w,h}}})};
+function s4(t){const P=W<640,q=grid(seg(t,0,.13)),c=cols(),z=mix(P0(),P?15:20,seg(t,0,.13)),go={2:.17,4:.29,6:.41,8:.53};
+  const gone=n=>seg(t,go[n],go[n]+.13);
+  table(q,n=>n>8?0:1-.72*Math.min(1,gone(n)*6),{z,st:t<.05?1:0,cap:1-seg(t,0,.05)});
+  fade(seg(t,.06,.15),()=>{ln(c.x(0)-6,c.base,Math.min(W,c.x(4)+c.w+8),c.base,C.ink,1.6);
+    for(let i=0;i<5;i++){const h=u(2*i)*c.h1;box({x:c.x(i),y:c.base-h,w:c.w,h},null,C.teal,1.6);m(i?`u_${2*i} s^${2*i}`:'u_0',c.x(i)+c.w/2,c.base+(P?19:30),P?16:22)}});
+  for(const n of J){const k=gone(n);if(k<=0)continue;for(const o of pieces(c,n)){const r=mixR(q.cell(o.j,o.k),o.r,k);box(r,rgba(C.amber,mix(heat(o.j,o.k),.86,k)),C.paper,1);if(r.h>(P?15:22)&&r.w>34)m(`f_${o.j} u_${o.k}`,r.x+r.w/2,r.y+r.h/2+z*.3,Math.min(z,r.h*.8),{col:C.ink})}
+    if(k>=1)box({x:c.x(n/2),y:c.base-u(n)*c.h1,w:c.w,h:u(n)*c.h1},null,C.teal,2.4)}
+  const e=seg(t,.72,.80);if(e>0){const r={x:c.x(0),y:c.base-c.h1,w:c.w,h:c.h1};fade(e,()=>{hatch(r);const b=1+.18*Math.sin(lin(t,.8,1)*Math.PI*4)*(1-lin(t,.8,1));tx('1',r.x+r.w/2,r.y+r.h/2+(P?14:24)*b,{size:(P?42:72)*b,font:'serif',w:600,al:'center',halo:7});
+      place('the start:',r.x+r.w+(P?8:16),r.y+(P?16:26),P?17:23,C.index);place('nothing lands here',r.x+r.w+(P?8:16),r.y+(P?36:54),P?17:23,C.index)})}}
+
+/* ---------- 5. roll out the 1 ---------- */
+function s5(t){const P=W<640,b=P?{x:44,y:H*.13,h:H*.52,un:(W-44)/4.2}:{x:92,y:H*.13,h:H*.56,un:(W-92)/4.9},c=cols();
+  const a=seg(t,0,.14),roll=seg(t,.32,.50),gr=lin(t,.64,.96),U0=1/Math.sqrt(1-.95**2),U=U0*(90/U0)**(gr*gr*(3-2*gr)),s=Math.sqrt(1-1/U**2),F=1-1/U;
+  const len=U*b.un,vis=Math.min(len,W-b.x+20),wd=mix(1,U,roll);
+  if(roll===0){let acc=0;for(let i=0;i<40;i++){const w=u(2*i)*s**(2*i),to={x:b.x+acc*b.un,y:b.y,w:w*b.un,h:b.h};acc+=w;
+      const r=i<5?mixR({x:c.x(i),y:c.base-u(2*i)*c.h1,w:c.w,h:u(2*i)*c.h1},to,a):to;
+      if(i===0){hatch(r);tx('1',r.x+r.w/2,r.y+r.h/2+(P?14:22),{size:P?42:66,font:'serif',w:600,al:'center',halo:7})}
+      else fade(i<5?1:seg(t,.11,.17),()=>{box(r,rgba(C.amber,.86),r.w>3?C.paper:null,1);if(r.w>(P?21:34)&&a>=1&&i<5)m(`u_${2*i}`,r.x+r.w/2,r.y+r.h/2+6,P?15:20,{col:C.ink})})}}
+  else{box({x:b.x,y:b.y,w:vis,h:b.h},rgba(C.amber,.86));const r={x:b.x,y:b.y,w:Math.min(wd*b.un,W-b.x+20),h:b.h/wd};hatch(r);
+    if(roll<1&&r.h>30)tx('1',r.x+r.w/2,r.y+r.h/2+(P?14:22)*Math.min(1,r.h/90),{size:(P?42:66)*Math.min(1,r.h/90),font:'serif',w:600,al:'center',halo:6})}
+  /* measurements */
+  const z=P?17:22,yb=b.y+b.h,dim=(x,y1,y2)=>{ln(x,y1,x,y2,C.ink,1.2);ln(x-4,y1,x+4,y1,C.ink,1.2);ln(x-4,y2,x+4,y2,C.ink,1.2)};
+  fade(seg(t,.14,.19)*(1-seg(t,.30,.34)),()=>{dim(b.x-10,b.y,yb);tx('1',b.x-22,b.y+b.h/2+6,{size:z,al:'center',font:'serif',w:500});m('F(s) × U(s)',b.x+(1+U)/2*b.un,b.y-9,z)});
+  fade(seg(t,.14,.19),()=>{ln(b.x,yb+13,b.x+Math.min(len,W-b.x),yb+13,C.ink,1.2);ln(b.x,yb+9,b.x,yb+17,C.ink,1.2);if(b.x+len<W-2)ln(b.x+len,yb+9,b.x+len,yb+17,C.ink,1.2);
+    const mid=b.x+Math.min(len,W-b.x-8)/2;m('U(s)',mid,yb+13+z*1.25,z*1.1);if(b.x+len>W+4)place('on and on →',W-6,yb+13+z*1.25,z,C.contour,'right')});
+  fade(seg(t,.50,.56),()=>{const ys=b.y+b.h/U;dim(b.x-10,ys,yb);m('F(s)',b.x-(P?15:18),(ys+yb)/2+6,P?15:22,{al:'right'});
+    const lab=gr>.9?'1/U(s) → 0':'1/U(s) thick';ln(b.x-10,b.y,b.x-10,ys,C.ink,1.2);m('1/U(s)',b.x+4,b.y-9,z,{al:'left'});tx(gr>.93?'thick, and that is going to 0':'thick, so its area is still 1',b.x+4+(P?52:68),b.y-9,{size:P?14:17,col:C.index})});
+  fade(seg(t,.56,.62),()=>{const y=H-8,sz=P?14:18,E=gr>=.999,it=[['s',E?'→ 1':'= '+s.toFixed(s>.999?4:3)],['U(s)',E?'→ ∞':'= '+(U<9.95?U.toFixed(2):U.toFixed(0))],['F(s)',E?'→ 1':'= '+F.toFixed(F>.985?3:2)]];
+    it.forEach(([l,v],i)=>{const x=P?[2,W*.31,W*.68][i]:b.x+[0,170,350][i],w=m(l,x,y,sz*1.2,{al:'left'});tx(v,x+w+6,y,{size:sz,font:'mono',w:500})})})}
+
+/* ---------- 6. slide the coin ---------- */
+let p=.5,mine=false;
+function s6(){const P=W<640,x0=P?8:20,xr=P?8:20,top=P?20:28,rh=(H*(P?.56:.60)-top)/N,X=n=>x0+n*(W-x0-xr)/T,D=rows(p),yb=top+N*rh;
+  raster(p,x0,W-xr,T,top,rh,T,-1,1);
+  const lab=P?14:17;tx('forty walks, 200 steps',x0-2,top-7,{size:13,font:'mono',col:C.contour});tx('time →',W-xr,top-7,{size:13,font:'mono',col:C.contour,al:'right'});
+  if(D.hits<N){const y1=top+D.hits*rh;ln(x0-4,y1,W-xr,y1,rgba(C.contour,.7),1,[4,4]);const n=N-D.hits,room=(N-D.hits)*rh;place(`${n} of 40 still away at step 200`,X(P?12:8),y1+Math.max(room/2+6,P?17:22),P?17:23,C.contour)}
+  const d=Math.abs(2*p-1),L=d<.006?1e3:1/d,b={x:x0,y:yb+(P?34:52),h:H-yb-(P?62:98),un:(W-x0-xr)/(P?5.7:6.6)},len=Math.min(L*b.un,W-b.x+30);
+  box({x:b.x,y:b.y,w:len,h:b.h},rgba(C.amber,.86));if(d>.006)hatch({x:b.x,y:b.y,w:len,h:b.h*d});box({x:b.x,y:b.y,w:len,h:b.h},null,C.ink,1.6);
+  const zz=P?16:21;
+  if(d<.006){place('no strip left: certain to come home',b.x+12,b.y+b.h/2+7,P?18:26,C.ink,'left',0);place('and the ribbon never ends →',W-xr,b.y+b.h+(P?20:30),zz,C.contour,'right')}
+  else{const w=m('1 − f',b.x,b.y-(P?9:13),zz,{al:'left'});tx(`= ${d.toFixed(2)} thick`,b.x+w+6,b.y-(P?9:13),{size:lab,col:C.index});
+    const y=b.y+b.h+(P?20:30),right=L*b.un>W-b.x;tx(`${L<9.95?L.toFixed(1):L.toFixed(0)} visits long${right?' →':''}`,right?W-xr:Math.max(b.x+len,b.x+110),y,{size:lab,col:C.index,al:'right'})}}
+
+/* ---------- playing it ---------- */
+const S=[
+ {d:14,draw:s1,alt:'One random walk, then forty as rows of dots. Red marks the first return, teal every later visit.',say:[[0,'One walk. Each step goes up or down by 1.'],[.113,'Home for the first time, at time 6. That’s a red dot.'],[.21,'Every visit after that is a teal dot.'],[.43,'Now forty walks, one per row, sorted by first return.'],[.85,'Never more than one red dot in a row, but any number of teal.']]},
+ {d:15,draw:s2,alt:'The twenty six-step walks that end at home, cut at the first return and sorted into piles of 2 by 6, 2 by 2 and 4 by 1.',say:[[0,'Here are all twenty six-step walks that finish at home.'],[.17,'Each has a first return somewhere. Find it, and cut there.'],[.43,'Sort them by when it happened: time 2, 4 or 6.'],[.67,'Every red piece turns up with every teal piece. That’s a multiplication.']]},
+ {d:15,draw:s3,alt:'A multiplication table of first-return terms against return terms. Cells on one diagonal share the same power of s.',say:[[0,'Each of those piles is one square in a bigger table.'],[.26,'Each piece carries a time stamp. Multiply two pieces and the stamps add.'],[.49,'So everything that finishes at the same time lies on one diagonal.']]},
+ {d:13,draw:s4,alt:'Each diagonal drops into a column and fills it exactly, except the first column, which is the start.',say:[[0,'Collect each diagonal into a column.'],[.29,'By the cut, its pieces add up to exactly the right height.'],[.72,'Except here. Starting at home isn’t returning, so nothing lands on the 1.']]},
+ {d:18,draw:s5,alt:'The columns form a ribbon. The hatched block of area 1 is rolled out into a strip that thins as the ribbon grows.',say:[[0,'Lay the columns end to end: a ribbon 1 high and $\\UU$ long.'],[.15,'The hatched block is the 1. The amber is the rest, $\\FF\\times\\UU$.'],[.31,'Roll the 1 out along the whole ribbon. Same area, so it’s only $1/\\UU$ thick.'],[.52,'The amber underneath is now $\\FF$ high.'],[.63,'Turn $s$ up towards 1. The ribbon grows, so the strip has to thin.'],[.92,'The fair walk’s ribbon never ends, so its strip thins away to nothing.']]},
+ {d:13,draw:s6,alt:'Forty walks for the chosen coin, with the ribbon underneath. A fair coin gives an endless ribbon; a biased one a short ribbon with a thick strip.',say:[[0,'Forty fair walks. The dots keep on coming.'],[.22,'Bias the coin a little and they dry up. Now the ribbon has an end.'],[.60,'Bias it more and most walks are soon gone for good.'],[.93,'Your turn. Slide the coin.']]}];
+S.forEach(o=>o.say.forEach(a=>a[1]=inl(a[1])));
+const demo=t=>t<.2?.5:t<.48?mix(.5,.6,seg(t,.2,.48)):t<.6?.6:t<.76?mix(.6,.75,seg(t,.6,.76)):mix(.75,.6,seg(t,.82,.94));
+$('#frSegs').innerHTML=S.map(()=>'<i><b></b></i>').join('');
+const bars=$$('.segs b'),lis=$$('.steps li'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let v=0,on=false,last=0,shown=-1,said='';
+const END=.9995;
+function render(){const i=Math.min(5,Math.floor(v)),t=clamp(v-i);
+  if(i===5&&!mine){p=Math.round(demo(t)*200)/200;$('#frP').value=p}
+  if(i!==shown){shown=i;lis.forEach((l,j)=>{l.classList.toggle('on',j===i);l.querySelector('button').setAttribute('aria-expanded',j===i)});cv.setAttribute('aria-label',S[i].alt);$('#frCoin').hidden=i!==5;$('#frBack').disabled=i===0;$('#frNext').textContent=i===5?'Start again':'Next'}
+  if(i===5){const d=Math.abs(2*p-1);$('#frPv').textContent=p.toFixed(2);$('#frFv').textContent=(1-d).toFixed(2);$('#frUv').textContent=d<.006?'∞':(1/d).toFixed(1)}
+  const line=S[i].say.filter(a=>t>=a[0]).pop()[1];if(line!==said){said=line;$('#frSay').innerHTML=line}
+  bars.forEach((b,j)=>b.style.width=(j<i?100:j>i?0:t*100)+'%');$('#frTime').value=v;
+  $('#frPlay').textContent=on?'Pause':t>=END-.002?'Replay':'Play';
+  if(W){g.clearRect(0,0,W,H);S[i].draw(t)}}
+function tick(now){if(!on)return;const i=Math.min(5,Math.floor(v)),dt=clamp((now-last)/1000,0,.05);last=now;let t=v-i+dt/S[i].d;if(t>=END){t=END;on=false}v=i+t;render();if(on)requestAnimationFrame(tick)}
+const start=()=>{on=true;last=performance.now();requestAnimationFrame(tick);render()};
+function go(i,quiet){i=clamp(i,0,5);mine=false;v=i+(calm?END:0);if(calm){on=false;render()}else start();
+  if(!quiet){const y=$('#frStage').getBoundingClientRect().top;if(innerWidth<1000?Math.abs(y)>24:y<-20||y>innerHeight*.5)(innerWidth<1000?$('#frStage'):$('#frPlayer')).scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}}
+const now=()=>Math.min(5,Math.floor(v));
+$('#frNext').onclick=()=>go(now()===5?0:now()+1);
+$('#frBack').onclick=()=>go(now()-1);
+$('#frPlay').onclick=()=>{if(on){on=false;render()}else{if(v-now()>=END-.002){v=now();mine=false}start()}};
+$('#frTime').oninput=e=>{on=false;mine=false;v=Math.min(6-.0005,+e.target.value);render()};
+$('#frP').oninput=e=>{on=false;mine=true;p=+e.target.value;v=5+END;render();$('#frSay').innerHTML=said=p===.5?'A fair coin: the only setting where coming home is certain.':`${p>.5?'Up':'Down'} is favoured, so the walk drifts off. Only ${rows(p).hits} of these 40 came home.`};
+lis.forEach((l,i)=>l.querySelector('button').onclick=()=>go(i,1));
+addEventListener('keydown',e=>{if(root.hidden||/INPUT|BUTTON|SELECT|^A$/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(Math.min(5,now()+1));else if(e.key==='ArrowLeft')go(now()-1);else if(e.key===' '){e.preventDefault();$('#frPlay').click()}});
+const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);if(!r.width)return;W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);render()};
+const watch=new ResizeObserver(fit);watch.observe(cv);
+
+/* the staircase */
+$('#frStairs').innerHTML=[[.8,'f = 0.8','1 + 0.8 + 0.64 + 0.51 + … = 5 visits'],[1,'f = 1','1 + 1 + 1 + 1 + … never stops']].map(([a,h,c])=>`<div class="stair"><b><em>${h}</em></b><div>${Array.from({length:24},(_,k)=>`<i style="height:${100*a**k}%"></i>`).join('')}</div><span>${c}</span></div>`).join('');
+
+if(document.fonts)Promise.all(['italic 20px KaTeX_Math','20px KaTeX_Main','14px "Public Sans"','italic 480 20px Fraunces','600 40px Fraunces','13px "IBM Plex Mono"','500 14px "IBM Plex Mono"'].map(x=>document.fonts.load(x,'fu0123'))).then(render,render);
+/* start the first time the picture is actually on screen; stop when another tab is opened */
+let seen=false;if(calm)v=END;
+const eye=new IntersectionObserver(es=>{if(!seen&&es.some(e=>e.isIntersecting)){seen=true;if(!calm)start()}},{threshold:.45});eye.observe(cv);
+window.__returnShow=shown=>{if(shown)fit();else if(on){on=false;render()}};
+if(!root.hidden)window.__returnShow(true);
+})();
 </script>
 </body>
 </html>
