@@ -2482,7 +2482,8 @@ const fit=(cv,g)=>{const r=cv.getBoundingClientRect(),d=Math.min(3,Math.max(1,de
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 /* one clock for everything that moves on this tab */
 const live=new Set();let raf=0,last=0;
-const beat=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;for(const f of[...live])if(f(dt,now)===false)live.delete(f);raf=live.size&&!root.hidden?requestAnimationFrame(beat):0};
+/* a frame can be stamped a moment before the press that asked for it, so time is never allowed to run backwards */
+const beat=now=>{const dt=clamp((now-last)/1000,0,.05);last=now;for(const f of[...live])if(f(dt,now)===false)live.delete(f);raf=live.size&&!root.hidden?requestAnimationFrame(beat):0};
 const run=f=>{live.add(f);if(!raf&&!root.hidden){last=performance.now();raf=requestAnimationFrame(beat)}};
 const tween=(sec,f,done)=>{let t=0;const g=dt=>{t+=dt;const k=calm?1:clamp(t/sec);f(k);if(k>=1){done&&done();return false}};run(g);return()=>live.delete(g)};
 
@@ -2565,7 +2566,7 @@ sum.innerHTML=`<p class="q" id="chQ"></p>`+[0,1,2].map(k=>`<div class="ln"><span
 const seat=()=>(innerWidth>=1100?sum:mulEl).append(cutEl);seat();
 const LN=[...sum.querySelectorAll('.ln')].map(l=>({l,w:l.children[0],a:l.children[1],x:l.children[2],b:l.children[3],q:l.children[4],p:l.children[5]})),TOT={r:sum.querySelector('.tot'),n:sum.querySelector('.tot small'),b:sum.querySelector('.tot b')};
 const MINI=Array.from({length:N+1},(_,n)=>{const G=Grid(strip,'mini');G.title(power(n));G.f.dataset.n=n;return G});
-const chap=()=>Math.min(N,Math.floor(v)),day=()=>chap(),END=.9999;
+const chap=()=>clamp(Math.floor(v),0,N),day=()=>chap(),END=.9999;
 
 /* everything about chapter c at s seconds, worked out from the clock alone, so it can be scrubbed */
 function scene(c,s){const o={c,s,day:c?c-1+soft(lin(s,GO,LAND)):0,land:c?s-LAND:-1,slide:c>1?io(lin(s,0,SLIDE)):1,scan:-1,fill:q=>1,dim:0,via:[1,1,1],e:[1,1,1],p:[1,1,1],tot:1,home:1,sum:1};
@@ -2623,7 +2624,7 @@ function drawMatrices(o){const c=o.c,D=dp(),m=c<2?0:cut||c-1,n=Math.max(c,1),L=c
   const s=o.slide;GA.f.style.transform=s<1?`translate(${FL.belt[0]*(1-s)}px,${FL.belt[1]*(1-s)}px)`:'';GA.f.style.zIndex=s<1?2:'';GA.f.style.background=s<1?C.paper:'';
   const si=o.scan>=0?Math.floor(o.scan/3):i,sj=o.scan>=0?o.scan%3:j,show=c>0&&s>=1;mulEl.classList.toggle('fast',o.scan>=0);
   if(show&&(o.scan>=0||o.sum>0)){GA.ring(si,0,si,2);GB.ring(0,sj,2,sj);GR.ring(si,sj,si,sj)}else[GA,GB,GR].forEach(G=>G.ring(null));
-  const deep=o.dim>0||spot;GA.fade(deep?a=>a===i:null);GB.fade(deep?(a,b)=>b===j:null);GR.fade(deep?(a,b)=>a===i&&b===j:null);
+  const deep=o.dim>0||c>0&&spot&&spot.d===c&&spot.i===i&&spot.j===j;GA.fade(deep?a=>a===i:null);GB.fade(deep?(a,b)=>b===j:null);GR.fade(deep?(a,b)=>a===i&&b===j:null);
   MINI.forEach((G,d)=>{const cur=d===c;G.f.classList.toggle('now',cur);const op=d<c||c===d?1:.3;if(G.f._o!==op)G.f.style.opacity=G.f._o=op;for(let a=0;a<3;a++)for(let b=0;b<3;b++){const k=d===c&&c?GR.cell[a][b].firstChild.textContent?1:0:1;G.put(a,b,d>c?null:k?PW[d][a][b]:null,two(PW[d][a][b]))}
     const q=spot&&spot.d===d?spot:cur&&c&&(o.sum>0&&o.scan<0)?sel:null;q?G.ring(q.i,q.j,q.i,q.j):G.ring(null)})}
 function drawSum(o){const c=o.c,D=dp(),{i,j}=sel,m=c<2?0:cut||c-1,L=c<2?PW[0]:PW[m],B=c<2?P:PW[c-m];sum.style.setProperty('--bw',c-m>1&&c>1?'6.1ch':'3.1ch');sum.style.opacity=c?o.sum:0;sum.style.visibility=c&&o.sum>0?'':'hidden';if(!c||!FL.length)return;
@@ -2637,7 +2638,7 @@ function drawSum(o){const c=o.c,D=dp(),{i,j}=sel,m=c<2?0:cut||c-1,L=c<2?PW[0]:PW
 function cutter(c){const box=$('#chCut'),m=cut||c-1,key=c+'|'+m;if(box._k===key)return;box._k=key;box.innerHTML='';if(c<3)return;box.append(el('span','','pause on day'));for(let d=1;d<c;d++){const b=el('button','btn',String(d));b.type='button';b.setAttribute('aria-pressed',d===m);b.setAttribute('aria-label',`Pause on day ${d}`);b.onclick=()=>pause(d);box.append(b)}}
 
 function render(){if(!K)return;const c=chap(),s=(v-c)*LEN[c],o=opening?opening(c,s):scene(c,s);
-  if(pick)Object.assign(o,pick);
+  if(pick&&c)Object.assign(o,pick);
   drawMatrices(o);drawSum(o);cutter(c);
   const auto=c===2&&o.dim>0?{a:o.dim,...sel,d:2,m:1,via:o.via}:null,hand=spot||lit>0?{a:lit,...(spot||last1),via:[1,1,1]}:null;
   drawLoom(o,hand||auto);
@@ -2645,43 +2646,46 @@ function render(){if(!K)return;const c=chap(),s=(v-c)*LEN[c],o=opening?opening(c
   if(spot)line=`Of the 100 threads that began in ${NAME[spot.i]}, ${week.count[spot.d][spot.i][spot.j]} ${week.count[spot.d][spot.i][spot.j]===1?'is':'are'} in ${NAME[spot.j]} ${spot.d?'on day '+spot.d:'today'}.`;
   if(said!==line)$('#chSay').textContent=said=line;
   const d=$('#chDay');if(document.activeElement!==d||on)d.value=o.day;d.setAttribute('aria-valuetext',c?'day '+Math.round(o.day):'today');
-  $('#chPlay').textContent=on?'Pause':v>=N+END-.002?'Replay':'Play';$('#chBack').disabled=v<.5&&!on;$('#chNext').textContent=c===N&&!on?'Start again':'Next day';
+  $('#chPlay').textContent=on?'Pause':v>=N+END-.002?'Replay':'Play';$('#chBack').disabled=!c&&!on;$('#chNext').textContent=c===N&&!on?'Start again':'Next day';
   cv.setAttribute('aria-label',`${c?'Day '+c:'Today'}. Three lanes, sun, cloud and rain. ${NAME.map((n,i)=>`Threads that began in ${n}: ${PW[c][i].map((x,j)=>Math.round(x*100)+' in '+NAME[j]).join(', ')}`).join('. ')}.`)}
-let last1={i:0,j:2,d:2,m:1};
-function light(q){spot=q;if(q)last1=q;const to=q?1:0,from=lit;light.stop&&light.stop();if(calm){lit=to;render();return}light.stop=tween(.18,k=>{lit=mix(from,to,k);render()})}
+let last1={i:0,j:2,d:2,m:1},tour=0;
+function light(q){clearTimeout(pause.t);spot=q;if(q)last1=q;const to=q?1:0,from=lit;light.stop&&light.stop();if(calm){lit=to;render();return}light.stop=tween(.18,k=>{lit=mix(from,to,k);render()})}
 
 /* ---------- playing it ---------- */
+/* whatever was being shown, timed or flown in stops here, because something else is about to happen */
+const drop=()=>{seen=true;opening=null;pick=null;cut=0;spot=null;lit=0;clearTimeout(pause.t);[light,choose,overture].forEach(f=>f.stop&&f.stop())};
 const tick=dt=>{if(!on)return false;const c=chap();let u=v-c+dt/LEN[c];if(u>=1){if(c===N||stopAt===c){u=END;on=false}else{v=c+1;cut=0;render();follow();return}}v=c+u;render();if(!on)return false};
 let stopAt=-1;
-const start=(stop=-1)=>{stopAt=stop;on=true;pick=null;cut=0;spot=null;lit=0;opening=null;run(tick)};
+const start=(stop=-1)=>{drop();stopAt=stop;on=true;run(tick)};
 const halt=()=>{on=false;live.delete(tick)};
-function rest(c){halt();opening=null;pick=null;cut=0;v=c+END;render();follow()}
+function rest(c){halt();drop();v=c+END;render();follow()}
 const follow=()=>{if(!wide){const f=MINI[chap()].f;strip.scrollTo({left:f.offsetLeft-strip.clientWidth/2+f.offsetWidth/2,behavior:calm?'auto':'smooth'})}};
 $('#chNext').onclick=()=>{const c=chap(),done=v-c>=END-.002||c===0;if(c===N&&done){v=0;calm?rest(0):start(0)}else if(calm)rest(Math.min(N,done?c+1:c));else if(done){v=c+1;start(c+1);follow()}else rest(c)};
-$('#chBack').onclick=()=>{const c=chap();rest(Math.max(0,v-c>=END-.002?c-1:c-1))};
-$('#chPlay').onclick=()=>{if(on){halt();render();return}if(v>=N+END-.002)v=0;if(calm){rest(Math.min(N,chap()+1));return}start()};
-$('#chDay').oninput=e=>{halt();opening=null;pick=null;cut=0;spot=null;lit=0;const t=+e.target.value,c=Math.min(N,Math.ceil(t-1e-6)),f=t-(c-1);
+$('#chBack').onclick=()=>rest(Math.max(0,chap()-1));
+$('#chPlay').onclick=()=>{if(on){halt();if(opening)drop();render();return}if(v>=N+END-.002)v=0;if(calm){rest(Math.min(N,chap()+1));return}start()};
+$('#chDay').oninput=e=>{halt();drop();const t=+e.target.value,c=Math.min(N,Math.ceil(t-1e-6)),f=t-(c-1);
   if(!c)v=END;else{let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b)/2;soft(m)<f?a=m:b=m}v=f>.995?c+END:c+(GO+(LAND-GO)*a)/LEN[c]}render();follow()};
 /* choosing a cell: hovering lights its threads, clicking also walks through its sum */
-function choose(i,j,fly){sel={i,j};if(!fly||calm){pick=null;render();return}choose.stop&&choose.stop();choose.stop=tween(1.15,k=>{const s=k*1.15;pick=k>=1?null:{sum:1,tot:lin(s,.95,1.1),home:1,e:[0,1,2].map(q=>io(lin(s,q*.12,.55+q*.12))),p:[0,1,2].map(q=>lin(s,.55+q*.12,.75+q*.12)),fill:()=>1};render()})}
+function choose(i,j,fly){choose.stop&&choose.stop();sel={i,j};if(!fly||calm){pick=null;render();return}choose.stop=tween(1.15,k=>{const s=k*1.15;pick=k>=1?null:{sum:1,tot:lin(s,.95,1.1),home:1,e:[0,1,2].map(q=>io(lin(s,q*.12,.55+q*.12))),p:[0,1,2].map(q=>lin(s,.55+q*.12,.75+q*.12)),fill:()=>1};render()})}
 const resting=()=>!on&&chap()>0&&v-chap()>=(chap()===2?WHY.home+.7:LAND+.1)/LEN[chap()];
 const here=(i,j)=>({i,j,d:chap(),m:cut||Math.max(1,chap()-1)}),mouse=matchMedia('(hover:hover)').matches;
-GR.cell.forEach((r,i)=>r.forEach((c,j)=>{c.onclick=()=>{if(on)halt();if(!resting()&&chap())rest(chap());if(!chap())return;const same=spot&&spot.i===i&&spot.j===j;choose(i,j,true);if(!mouse)light(same?null:here(i,j))};
+const reached=d=>!d||d<chap()||(v-chap())*LEN[chap()]>=LAND,look=q=>{if(q&&q.d&&q.d===chap()&&resting()){choose(q.i,q.j,false);light(here(q.i,q.j))}else light(q)};
+GR.cell.forEach((r,i)=>r.forEach((c,j)=>{c.onclick=()=>{if(on)halt();if(!resting()&&chap())rest(chap());if(!chap())return;const same=spot&&spot.i===i&&spot.j===j;choose(i,j,true);light(!mouse&&same?null:here(i,j))};
   if(mouse){c.onmouseenter=()=>{if(!resting())return;choose(i,j,false);light(here(i,j))};c.onmouseleave=()=>light(null)}
   c.onfocus=()=>{if(c.matches(':focus-visible')&&resting()){choose(i,j,false);light(here(i,j))}};c.onblur=()=>{if(spot)light(null)}}));
-MINI.forEach((G,d)=>{G.f.onclick=e=>{const c=e.target.closest('.c');if(c)G.cell.forEach((r,i)=>r.forEach((q,j)=>{if(q===c)sel={i,j}}));rest(d)};
-  if(mouse)G.cell.forEach((r,i)=>r.forEach((c,j)=>{c.onmouseenter=()=>{if(on||d>chap())return;light({i,j,d,m:Math.max(1,d-1)})};c.onmouseleave=()=>light(null)}))});
+MINI.forEach((G,d)=>{G.f.onclick=e=>{const c=e.target.closest('.c');if(c)G.cell.forEach((r,i)=>r.forEach((q,j)=>{if(q===c)sel={i,j}}));rest(d);if(mouse&&c&&d)look({...sel,d,m:Math.max(1,d-1)})};
+  if(mouse)G.cell.forEach((r,i)=>r.forEach((c,j)=>{c.onmouseenter=()=>{if(on||d>chap()||!reached(d))return;look({i,j,d,m:Math.max(1,d-1)})};c.onmouseleave=()=>light(null)}))});
 /* the picture itself: a slab of colour is a cell */
-function slab(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=Math.round((x-K.x0)/(K.x1-K.x0)*N);if(d<0||d>chap()||Math.abs(x-K.X(d))>(K.x1-K.x0)/N*.3)return null;
+function slab(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=Math.round((x-K.x0)/(K.x1-K.x0)*N);if(d<0||d>chap()||!reached(d)||Math.abs(x-K.X(d))>(K.x1-K.x0)/N*.3)return null;
   const L=K.tops(d);for(let j=0;j<3;j++){let y0=L[j].y;for(let i=0;i<3;i++){const h=week.count[d][i][j]*K.pit;if(y>=y0&&y<y0+h)return{i,j,d,m:Math.max(1,d-1)};y0+=h}}return null}
-if(mouse){let was='';cv.onmousemove=e=>{if(on)return;const q=slab(e),k=q?`${q.i}${q.j}${q.d}`:'';cv.style.cursor=q?'pointer':'';if(k!==was){was=k;light(q)}};cv.onmouseleave=()=>{was='';if(spot)light(null)}}
-cv.onclick=e=>{if(on)halt();const q=slab(e);if(!q){light(null);return}if(!mouse){const same=spot&&spot.i===q.i&&spot.j===q.j&&spot.d===q.d;light(same?null:q);return}sel={i:q.i,j:q.j};if(q.d){rest(q.d);choose(q.i,q.j,true)}};
+if(mouse){let was='';cv.onmousemove=e=>{if(on)return;const q=slab(e),k=q?`${q.i}${q.j}${q.d}`:'';cv.style.cursor=q?'pointer':'';if(k!==was){was=k;look(q)}};cv.onmouseleave=()=>{was='';if(spot)light(null)}}
+cv.onclick=e=>{if(on)halt();const q=slab(e);if(!q){light(null);return}if(!mouse){const same=spot&&spot.i===q.i&&spot.j===q.j&&spot.d===q.d;same?light(null):look(q);return}sel={i:q.i,j:q.j};if(q.d){rest(q.d);choose(q.i,q.j,true);light(here(q.i,q.j))}};
 /* pause on a different day: new matrices on the left, the same answer on the right */
-function pause(m){if(on)halt();const c=chap();v=c+END;cut=m;spot=null;lit=0;render();choose(sel.i,sel.j,true);light(here(sel.i,sel.j));clearTimeout(pause.t);pause.t=setTimeout(()=>{if(spot)light(null)},2600)}
+function pause(m){const c=chap();if(m<1||m>=c)return;halt();drop();v=c+END;cut=m;render();choose(sel.i,sel.j,true);light(here(sel.i,sel.j));pause.t=setTimeout(()=>{if(spot)light(null)},2600)}
 
 /* first look: the finished cloth, wound back to today, then woven again */
 function overture(){let t=0;v=0;const c7=N,hold=1.1,wind=1.15;opening=()=>{const o=scene(c7,LEN[c7]*END);const k=io(lin(t,hold,hold+wind));if(t<hold)return o;const dy=N*(1-k),n=Math.round(dy),q=scene(n,n?LEN[n]*END:0);q.day=dy;q.c=n;q.sum=q.sum*(1-lin(t,hold,hold+.2));q.land=9;return q};
-  on=true;const f=dt=>{if(!on){opening=null;return false}t+=dt;if(t>hold+wind+.1){opening=null;v=0;start();return false}render()};run(f)}
+  on=true;const f=dt=>{if(!on){opening=null;return false}t+=dt;if(t>hold+wind+.1){opening=null;v=0;start();return false}render()};overture.stop=()=>live.delete(f);run(f)}
 
 /* ---------- starting up ---------- */
 /* ---------- maths in the text ---------- */
@@ -2690,7 +2694,9 @@ const inl=h=>h.replace(/\$([^$]+)\$([.,:;)]?)/g,(_,t,e)=>`<span style="white-spa
 for(const e of $$('[data-mx]'))e.innerHTML=tex(e.dataset.mx,1);
 for(const e of $$('.rsec p,.rsec h4'))if(e.innerHTML.includes('$'))e.innerHTML=inl(e.innerHTML);
 for(const a of $$('a[href^="#"]'))a.addEventListener('click',()=>setTimeout(()=>document.querySelector('.tabs').scrollIntoView(),0));
-$('#chCK').onclick=()=>{halt();opening=null;rest(4);$('#chWeek').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});let k=0;const step=()=>{pause([3,2,1,2][k++]);if(k<4)step.t=setTimeout(step,1900)};clearTimeout(step.t);setTimeout(step,calm?0:900)};
+/* day 4, pausing on each day in between in turn. Pressing anything on the loom takes over from it */
+$('#chCK').onclick=()=>{clearTimeout(tour);rest(4);$('#chWeek').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});let k=0;const step=()=>{pause([3,2,1,2][k++]);if(k<4)tour=setTimeout(step,1900)};tour=setTimeout(step,calm?0:900)};
+for(const k of['pointerdown','keydown'])$('#chWeek').addEventListener(k,()=>clearTimeout(tour),true);
 /* a canvas that redraws itself when its size changes, and tells you the first time it's on screen */
 const board=(id,draw,enter)=>{const c=$(id),x=c.getContext('2d'),B={c,x,W:0,H:0,d:1,draw(){if(B.W){x.clearRect(0,0,B.W,B.H);draw(x,B.W,B.H,B)}}};
   B.size=()=>{const f=fit(c,x);if(f){Object.assign(B,f);B.fresh=true;B.draw()}};new ResizeObserver(B.size).observe(c);
@@ -2722,14 +2728,14 @@ const mixB=board('#chMix',(x,W,H,B)=>{if(!mixCloth||B.fresh){B.fresh=false;const
 const BL=$('#chBlend');
 function blendRows(){const Q=PW[mixDay],r=rowAt(mixDay),top=Math.max(...a0);
   BL.innerHTML=`<table class="bl"><thead><tr><th>today</th>${NAME.map(n=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${Q.map((q,i)=>`<tr><td class="wt" style="color:${SKY[i]===C.amber?blend(C.amber,C.ink,.42):SKY[i]}">${two(a0[i]/100)} ×</td>${q.map(v=>`<td><div style="background:${rgba(SKY[i],(.06+.6*Math.sqrt(v)*Math.sqrt(a0[i]/top)).toFixed(3))};opacity:${(.42+.58*Math.sqrt(a0[i]/top)).toFixed(2)}">${tidy(v,3)}</div></td>`).join('')}</tr>`).join('')}<tr class="end"><td>a<sup>(${mixDay})</sup> =</td>${r.map(v=>`<td>${tidy(v,3)}</td>`).join('')}</tr></tbody></table>`;
-  $('#chA0').innerHTML=tex(`a^{(0)}=\\begin{pmatrix}${a0.map(v=>two(v/100)).join('&')}\\end{pmatrix}`,1);$('#chPin').setAttribute('aria-valuetext',a0.map((v,i)=>v+'% '+NAME[i]).join(', '));$('#chMixDay').setAttribute('aria-valuetext','day '+mixDay);
+  $('#chA0').innerHTML=tex(`a^{(0)}=\\begin{pmatrix}${a0.map(v=>two(v/100)).join('&')}\\end{pmatrix}`,1);$('#chPin').setAttribute('aria-valuenow',a0[0]);$('#chPin').setAttribute('aria-valuetext',a0.map((v,i)=>v+'% '+NAME[i]).join(', '));$('#chMixDay').setAttribute('aria-valuetext','day '+mixDay);
   $$('#chPre .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a0.join(',')))}
 function begin(a){const s=share(100,a.map(v=>Math.max(0,v)));if(s.join()===a0.join())return;a0=s;mixCloth=null;tri.draw();mixB.draw();blendRows()}
 {const pin=$('#chPin'),from=e=>{const r=tri.c.getBoundingClientRect(),b=T3(tri.W,tri.H).un(e.clientX-r.left,e.clientY-r.top).map(v=>Math.max(0,v));begin.stop&&begin.stop();mixIn=1;begin(b)};
   pin.setAttribute('role','slider');pin.setAttribute('aria-valuemin',0);pin.setAttribute('aria-valuemax',100);pin.setAttribute('aria-valuenow',a0[0]);
   pin.onpointerdown=e=>{e.preventDefault();pin.focus({preventScroll:true});pin.setPointerCapture(e.pointerId);pin.onpointermove=from;pin.onpointerup=pin.onpointercancel=()=>{pin.onpointermove=null;pin.setAttribute('aria-valuenow',a0[0])}};
   tri.c.onclick=from;
-  pin.onkeydown=e=>{const m={ArrowUp:[1,-.5,-.5],ArrowDown:[-1,.5,.5],ArrowLeft:[0,1,-1],ArrowRight:[0,-1,1]}[e.key];if(!m)return;e.preventDefault();const k=e.shiftKey?10:2;begin(a0.map((v,i)=>clamp(v+m[i]*k,0,100)));pin.setAttribute('aria-valuenow',a0[0])};
+  pin.onkeydown=e=>{const m={ArrowUp:[1,-.5,-.5],ArrowDown:[-1,.5,.5],ArrowLeft:[0,1,-1],ArrowRight:[0,-1,1]}[e.key];if(!m)return;e.preventDefault();begin.stop&&begin.stop();mixIn=1;const k=e.shiftKey?10:2;begin(a0.map((v,i)=>clamp(v+m[i]*k,0,100)));pin.setAttribute('aria-valuenow',a0[0])};
   $$('#chPre .btn').forEach(b=>b.onclick=()=>{const to=b.dataset.a.split(',').map(Number),was=[...a0];begin.stop&&begin.stop();mixIn=1;begin.stop=tween(.7,k=>begin(was.map((v,i)=>mix(v,to[i],io(k)))))});
   $('#chMixDay').oninput=e=>{mixDay=+e.target.value;tri.draw();mixB.draw();blendRows()}}
 blendRows();
@@ -2744,7 +2750,7 @@ const mem=board('#chMem',(x,W,H)=>{const tall=W<560,w=tall?W:(W-56)/3,h=tall?H/3
     P[lane].forEach((p,j)=>{const a=lin(memIn,.7,1);tx(x,Math.round(p*100)+'%',xc+20,rowsY[j]+(tall?2:4),{font:'serif',w:600,size:tall?18:25,a});tx(x,`${out[j]} to ${NAME[j]}`,xc+20,rowsY[j]+(tall?15:21),{font:'mono',size:tall?11:12.5,col:C.contour,a})})})},
   ()=>tween(1.3,k=>{memIn=k;mem.draw()}));
 const memSay=()=>{const p=P[lane].map(v=>Math.round(v*100));$('#chMemSay').textContent=`These are all the ones in the ${NAME[lane]} lane on day 1. They began in three different places, but every colour splits the same way for day 2: ${p[0]}% to sun, ${p[1]}% to cloud and ${p[2]}% to rain.`;$$('#chLane .btn').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lane))};
-$$('#chLane .btn').forEach(b=>b.onclick=()=>{lane=+b.dataset.l;memSay();tween(.8,k=>{memIn=k;mem.draw()})});memSay();
+$$('#chLane .btn').forEach(b=>b.onclick=()=>{lane=+b.dataset.l;memSay();memSay.stop&&memSay.stop();memSay.stop=tween(.8,k=>{memIn=k;mem.draw()})});memSay();
 
 /* ---------- how fast it forgets ---------- */
 let gapIn=calm?1:0;
@@ -2807,7 +2813,7 @@ const watch=new ResizeObserver(()=>layout());watch.observe(cv);
 if(document.fonts)Promise.all(['italic 500 20px "Fraunces Italic"','560 20px Fraunces','500 14px "IBM Plex Mono"','600 14px "IBM Plex Mono"','14px "Public Sans"'].map(x=>document.fonts.load(x,'sun day 0123'))).then(()=>layout(),()=>layout());
 const eye=new IntersectionObserver(es=>{if(!seen&&es.some(e=>e.isIntersecting)){seen=true;if(!calm)overture()}},{threshold:.5});eye.observe(cv);
 if(calm)v=N+END;
-window.__chainShow=shown=>{if(shown){layout();boards.forEach(b=>b.size());if(live.size&&!raf){last=performance.now();raf=requestAnimationFrame(beat)}}else if(on){halt();opening=null}};
+window.__chainShow=shown=>{if(shown){layout();boards.forEach(b=>b.size());if(live.size&&!raf){last=performance.now();raf=requestAnimationFrame(beat)}}else{clearTimeout(tour);if(on){halt();drop()}}};
 if(!root.hidden)window.__chainShow(true);
 })();
 </script>
