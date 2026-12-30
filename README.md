@@ -52,6 +52,20 @@ Takes the two barriers away and asks whether the walk ever gets back to where it
 
 Underneath: the same result from the geometric series 1 + f + f² + …, where Section 8.3 goes next, and what is exact. Pictures 2 to 5 are exact. The forty walks in pictures 1 and 6 are simulated from a fixed seed, so they look the same on every visit.
 
+### Fifth tab: the chain (`#chain`)
+
+Why n-step transition probabilities come from multiplying matrices, and how the gambler fits in. The example is a made-up weather chain with three states: sun, cloud and rain.
+
+1. **The loom.** 300 threads, 100 starting in each state, so one thread is a 1% chance. Colour is where a thread started, and its lane is the weather that day. Under the loom are all the matrices from P⁰ to P⁷, and the multiplication for the current day worked through cell by cell. Play it, step it, drag it, or point at any cell to pick out its threads.
+2. **Pause on any day.** Choose which day in between to split at. The two matrices change and the answer doesn't, which is the Chapman–Kolmogorov equations.
+3. **When you don't know where you start.** The initial distribution a⁽⁰⁾ is a point you can drag round a triangle, and a⁽ⁿ⁾ = a⁽⁰⁾Pⁿ is worked out as a blend of the three rows.
+4. **No memory.** The Markov property, seen in the threads: everything in one lane splits the same way next day, whatever its colour.
+5. **Where it settles.** The stationary distribution π = πP, the mean return times 1/πⱼ, and a gap between two starts that halves every day because the second eigenvalue is 0.5.
+6. **Two ways to remember for ever.** A chain with period 3 and a chain with two absorbing states, for what "aperiodic" and "irreducible" rule out.
+7. **The gambler is a chain too.** His transition matrix, its powers and its limit. A row on the left gives the bench's walk field, and a column on the right gives the recurrence tab's sweeps.
+
+Every matrix is computed in the browser by repeated multiplication. Threads have to be whole, so the pictures round each chance to a whole 1%.
+
 ## Build
 
-None. `index.html` is a single self-contained page. It links the house Tunnel style (`tokens.css`, `tunnel-figure.js`) from the [cuddly-lamp](https://github.com/nihilisticiconoclast/cuddly-lamp) CDN and KaTeX from cdnjs. If either CDN fails to load, the page still works, with fallback styling and the maths shown as raw TeX.
+None. `index.html` is a single self-contained page. It links the house Tunnel style (`tokens.css`, `tunnel-figure.js`) from the [cuddly-lamp](https://github.com/nihilisticiconoclast/cuddly-lamp) CDN and KaTeX from cdnjs. The fifth tab also loads the italic of Fraunces from jsDelivr. If any of these fail to load, the page still works, with fallback styling and the maths shown as raw TeX.

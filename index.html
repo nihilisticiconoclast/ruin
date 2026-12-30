@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gambler's Ruin — a random-walk bench</title>
-<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, plus a second tab on linear second-order recurrence relations with beads on a string, characteristic roots, a shooting demo and a logistic phase map, a third tab of contour maps: head start needed, draws as rays from the origin, and bold play's fractal staircase, and a fourth tab of six animated pictures showing why a fair walk always comes home, by the first-return and generating-function argument. Contour-map paper style.">
+<meta name="claude:search" content="An interactive gambler's ruin simulator for studying random walks with absorbing barriers. Set each player's win probability, the starting stake and the total pot, then watch simulated games against an exact probability heatmap and compare simulated and exact ruin probabilities and durations. Includes live explainers on first-step analysis, martingales, Wald's identity, bold play and quasi-stationary distributions, plus a second tab on linear second-order recurrence relations with beads on a string, characteristic roots, a shooting demo and a logistic phase map, a third tab of contour maps: head start needed, draws as rays from the origin, and bold play's fractal staircase, a fourth tab of six animated pictures showing why a fair walk always comes home, by the first-return and generating-function argument, and a fifth tab on Markov chains: 300 threads weave through a week of weather while the n-step transition matrices multiply underneath, followed by initial distributions, the Markov property, stationary distributions, periodic and absorbing chains, and the gambler's own transition matrix. Contour-map paper style.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nihilisticiconoclast/cuddly-lamp@main/assets/tokens.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -132,7 +132,7 @@
   /* ---------- fourth tab: the first return. Scoped to #tab-return so nothing here reaches the other tabs.
      Red (--route) is only ever a first return, teal is any visit home, amber is a first return followed by a fresh walk,
      and hatching is the start of the walk, the 1. ---------- */
-  @media (max-width:640px){.tabs{gap:clamp(.7rem,4vw,1.2rem);justify-content:space-between} .tabs a{font-size:1.12rem;line-height:1.3}}
+  @media (max-width:640px){.tabs{gap:.4rem;justify-content:space-between} .tabs a{font-size:clamp(.92rem,4.15vw,1.12rem);line-height:1.3;white-space:nowrap} .tabs a span{display:none} .tabs a::first-letter{text-transform:uppercase}}
   #tab-return .katex{color:inherit;font-size:1.08em}
   #tab-return .eq{overflow-x:auto;overflow-y:hidden}
   #tab-return .eq .katex{font-size:clamp(15.6px,5.1vw,20.5px)}
@@ -191,6 +191,156 @@
     #tab-return .bar{position:static;border:0;grid-template-columns:120px 150px 190px;padding:4px 0;margin:0;align-self:start}
     #tab-return .more{grid-template-columns:1.15fr 1.1fr .85fr}
   }
+  /* ---------- fifth tab: the chain. Scoped to #tab-chain so nothing here reaches the other tabs.
+     Amber, brown and teal are where a thread started: sun, cloud, rain. Red only ever counts steps: the day line and the power on P. ---------- */
+  /* the background doodle sometimes lands past the right-hand edge. A phone then lays the page out wider than its
+     screen, and anything pinned to the bottom drops out of sight, so clip it here (this is the one page-wide rule) */
+  body{overflow-x:clip}
+  @font-face{font-family:"Fraunces Italic";src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@6.0.2/files/fraunces-latin-opsz-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+  #tab-chain{--it:"Fraunces Italic",Fraunces,Georgia,serif;--cw:44px;--chh:31px;--num:12.6px;--lab:46px}
+  #tab-chain .katex{color:inherit;font-size:1.08em}
+  #tab-chain .eq{overflow-x:auto;overflow-y:hidden}
+  #tab-chain .eq .katex{font-size:clamp(15.6px,4.9vw,20px)}
+  #tab-chain .eq .katex-display{margin:.55em 0;text-align:left}
+  #tab-chain .eq .katex-display>.katex{text-align:left}
+  #tab-chain p{max-width:none}
+  #tab-chain h3{font-size:clamp(1.6rem,1.2rem + 1.2vw,2.2rem);margin-bottom:.5em}
+  #tab-chain canvas{touch-action:pan-y}
+  #tab-chain .ref{font:400 13.5px/1.45 var(--font-data);color:var(--contour)}
+  #tab-chain .btn{min-height:42px;font-size:.95rem;touch-action:manipulation}
+  #tab-chain .btn:disabled{opacity:.38;cursor:default}
+  #tab-chain .btn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  #tab-chain sup{font-size:.62em;line-height:0;vertical-align:.62em}
+  #tab-chain input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:44px;cursor:pointer;display:block}
+  #tab-chain input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--index)}
+  #tab-chain input[type=range]::-moz-range-track{height:2px;background:var(--index)}
+  #tab-chain input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:28px;margin-top:-13px;border-radius:0;background:var(--ink);border:3px solid var(--paper);outline:1px solid var(--ink)}
+  #tab-chain input[type=range]::-moz-range-thumb{width:14px;height:24px;border-radius:0;background:var(--ink);border:3px solid var(--paper);outline:1px solid var(--ink)}
+  #tab-chain :focus-visible{outline:2px solid var(--incident);outline-offset:3px}
+
+  /* the week */
+  #tab-chain .week{display:flex;flex-direction:column;margin-top:1.6rem;padding-top:.6rem;border-top:1px solid var(--hair)}
+  #tab-chain .week>.stage{order:1} #tab-chain .week>.mulwrap{order:2} #tab-chain .week>.strip{order:3} #tab-chain .week>.bar{order:4}
+  #tab-chain .stage{position:sticky;top:0;z-index:3;background:var(--paper);padding-top:6px}
+  #tab-chain #chCv{height:clamp(196px,29vh,270px)}
+  #tab-chain .say{font:560 17px/1.28 var(--font-display);min-height:2.56em;margin:2px 0 6px;display:flex;align-items:center}
+  #tab-chain .bar{position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:auto 1fr 1.3fr;gap:10px;background:var(--paper);border-top:1px solid var(--hair);padding:10px 0 12px;margin-top:8px}
+  #tab-chain .bar .btn{min-height:46px;font-size:1rem;font-weight:600}
+  #tab-chain #chDay{margin:-4px 0 0}
+  #tab-chain .strip{display:flex;gap:26px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:thin}
+  #tab-chain .mulwrap{position:relative}
+  #tab-chain .mul{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:6px;position:relative}
+  #tab-chain .brk{flex-basis:100%;height:0}
+  #tab-chain .op{font:500 22px/calc(var(--chh)*3) var(--font-body);text-align:center;color:var(--ink)}
+  #tab-chain .op.x{width:20px} #tab-chain .op.q{width:17px;text-align:left}
+
+  /* a matrix */
+  #tab-chain .mx{margin:0;position:relative;width:max-content}
+  #tab-chain .mx figcaption{display:flex;align-items:baseline;gap:9px;margin:0 0 3px var(--lab);white-space:nowrap;min-height:30px}
+  #tab-chain .mx .nm{font:italic 560 25px/1.1 var(--it)} #tab-chain .mx .nm sup{font-style:normal;font-family:var(--font-display);font-weight:600;color:var(--route);font-size:.64em;vertical-align:.72em}
+  #tab-chain .mx .ft{font:400 12.5px/1.2 var(--font-data);color:var(--contour)}
+  #tab-chain .mx table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+  #tab-chain .mx th{font:italic 500 15.5px/1.15 var(--it);color:var(--ink);padding:0 0 3px;text-align:center}
+  #tab-chain .mx tbody th{text-align:right;padding:0 8px 0 0;width:var(--lab)}
+  #tab-chain .mx thead td{width:var(--lab);padding:0}
+  #tab-chain .mx tbody td{padding:1.5px;width:var(--cw);height:var(--chh);box-sizing:border-box}
+  #tab-chain .c{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;overflow:hidden;text-align:center;font:500 var(--num)/calc(var(--chh) - 3px) var(--font-data);color:var(--ink);white-space:nowrap}
+  #tab-chain .c>span{display:block;will-change:transform}
+  #tab-chain button.c{cursor:pointer} #tab-chain button.c:focus-visible{outline:2px solid var(--incident);outline-offset:1px}
+  #tab-chain .c.wait{outline:1px dashed color-mix(in srgb,var(--contour) 55%,transparent);outline-offset:-1px}
+  #tab-chain .hl{position:absolute;left:0;top:0;border:2.5px solid var(--ink);box-sizing:border-box;pointer-events:none;transition:left .16s,top .16s,width .16s,height .16s,opacity .16s}
+  #tab-chain .fast .hl{transition:left .07s linear,top .07s linear,opacity .1s}
+  #tab-chain .mx .far{opacity:.34}
+  #tab-chain .mx td,#tab-chain .mx tbody th{transition:opacity .2s}
+  #tab-chain .bare{--lab:0px} #tab-chain .bare tbody th,#tab-chain .bare thead td{font-size:0;padding:0;width:0}
+  #tab-chain .ghost{position:absolute;left:0;bottom:0;pointer-events:none}
+
+  /* the sum behind one cell */
+  #tab-chain .sum{flex:1;min-width:0;padding-left:10px;font:500 clamp(10.6px,3.05vw,12.6px)/1.3 var(--font-data)}
+  #tab-chain .sum .q{font:560 15.5px/1.15 var(--font-display);margin:0 0 3px;min-height:36px;display:flex;align-items:flex-end}
+  #tab-chain .ln{display:grid;grid-template-columns:5.1ch 2ch var(--bw,3.1ch) 2ch 6.1ch;justify-content:end;align-items:baseline;height:22px} #tab-chain .ln .w{display:none}
+  #tab-chain .ln .w,#tab-chain .tot .w{white-space:nowrap}
+  #tab-chain .ln b,#tab-chain .ln i{font-weight:500;font-style:normal;text-align:right;display:block} #tab-chain .ln i{text-align:center;color:var(--contour)}
+  #tab-chain .ln b{will-change:transform} #tab-chain .ln b:nth-of-type(2){text-align:left}
+  #tab-chain .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:1px;padding-top:4px} #tab-chain .tot .w{display:none}
+  #tab-chain .tot b{font:600 20px/1.1 var(--font-data);display:block}
+  #tab-chain .tot small{font:400 11px/1.2 var(--font-data);color:var(--contour)}
+  #tab-chain .cut{flex-basis:100%;display:flex;align-items:center;gap:5px;min-height:36px;font:400 13px/1 var(--font-data);color:var(--contour)} #tab-chain .cut span{margin-right:5px}
+  #tab-chain .cut .btn{min-height:32px;min-width:34px;padding:.2rem .4rem;font:500 14px/1 var(--font-data)}
+
+  /* the small matrices under the days */
+  #tab-chain .strip .mx{--cw:39px;--chh:25px;--num:12.5px;--lab:0px;flex:none;cursor:pointer}
+  #tab-chain .strip .mx tbody th,#tab-chain .strip .mx thead{display:none}
+  #tab-chain .strip .mx figcaption{justify-content:center;margin:0 0 2px;min-height:0} #tab-chain .strip .nm{font-size:21px} #tab-chain .strip .ft{display:none}
+  #tab-chain .strip .mx:not(.now) .nm sup{color:inherit}
+  #tab-chain .strip .hl{border-width:2px}
+  @media (max-width:385px){#tab-chain{--cw:39px;--num:11.6px;--lab:41px} #tab-chain .mx .ft{font-size:10.8px} #tab-chain .mx figcaption{gap:6px}}
+  @media (min-width:760px){
+    #tab-chain{--cw:64px;--chh:42px;--num:16px;--lab:58px}
+    #tab-chain .op.x,#tab-chain .op.q{width:36px;text-align:center} #tab-chain .op{font-size:28px} #tab-chain .mul{row-gap:12px}
+    #tab-chain .mx .nm{font-size:32px} #tab-chain .mx th{font-size:18px}
+    #tab-chain .sum{flex:1;max-width:480px;padding:0 0 0 34px;font-size:15.5px} #tab-chain .sum .q{font-size:20px;min-height:0} #tab-chain .ln{grid-template-columns:minmax(0,1fr) 6.1ch 2.6ch var(--bw,3.1ch) 2.6ch 6.2ch;height:30px}
+    #tab-chain .ln .w,#tab-chain .tot .w{display:block;font:italic 500 18px/1.2 var(--it)} #tab-chain .tot b{font-size:25px} #tab-chain .tot small{font-size:12.5px;margin:0 14px 0 auto}
+    #tab-chain .stage{position:static}
+    #tab-chain #chCv{height:380px} #tab-chain .say{font-size:22px;min-height:1.3em}
+    #tab-chain .bar{position:static;border:0;grid-template-columns:110px 130px 150px;padding:4px 0}
+    #tab-chain .week>.bar{order:0}
+  }
+  @media (min-width:1100px){
+    #tab-chain{--cw:clamp(66px,5.2vw,84px);--chh:46px;--num:18px;--lab:62px}
+    #tab-chain .week{position:relative} #tab-chain .week>.strip{order:1} #tab-chain .week>.mulwrap{order:2}
+    #tab-chain .bar{position:absolute;inset:14px 0 auto auto;padding:0;margin:0;z-index:4}
+    #tab-chain .stage{padding-top:0;z-index:auto} #tab-chain .say{font-size:clamp(23px,1.8vw,30px);min-height:46px;margin:0 430px 10px 0}
+    #tab-chain #chCv{height:clamp(330px,calc(100vh - 500px),600px)}
+    #tab-chain .strip{display:block;position:relative;height:116px;overflow:visible;padding:0;margin-top:0}
+    #tab-chain .strip .mx{position:absolute;top:0;transform:translateX(-50%)}
+    #tab-chain .mulwrap{border-top:1px solid var(--hair);margin-top:14px;padding-top:14px}
+    #tab-chain .op.x,#tab-chain .op.q{width:42px} #tab-chain .mul{flex-wrap:nowrap} #tab-chain .brk{display:none}
+    #tab-chain .mul>.sum{flex:1 1 0;margin-left:clamp(24px,3vw,60px);max-width:480px;padding:0 0 38px;font-size:16.5px;position:relative} #tab-chain .ln{height:32px} #tab-chain .ln .w,#tab-chain .tot .w{font-size:19px} #tab-chain .sum .q{font-size:22px}
+    #tab-chain .tot b{font-size:27px} #tab-chain .cut{position:absolute;right:0;bottom:0;min-height:32px}
+  }
+  /* the sections underneath */
+  #tab-chain .cols3{display:grid;gap:26px clamp(28px,3.4vw,64px)} #tab-chain .cols3>*,#tab-chain .start>*,#tab-chain .pair>*{min-width:0}
+  #tab-chain h4{font-size:1.28rem;margin-bottom:.4em}
+  #tab-chain .rsec .caption{max-width:none}
+  #tab-chain .btns .btn{min-height:40px;font-size:.88rem;padding:.4rem .7rem}
+  #tab-chain .start{display:grid;gap:26px clamp(28px,3vw,56px)}
+  #tab-chain .tri{position:relative} #tab-chain #chTri{height:auto;aspect-ratio:1/.93;cursor:pointer}
+  #tab-chain #chPin{all:unset;position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;cursor:grab;touch-action:none;display:grid;place-items:center}
+  #tab-chain #chPin::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--route);border:3px solid var(--paper);outline:1.5px solid var(--route)}
+  #tab-chain #chPin:active{cursor:grabbing} #tab-chain #chPin:focus-visible{outline:2px solid var(--incident)}
+  #tab-chain #chMix{height:250px}
+  #tab-chain table.bl{border-collapse:separate;border-spacing:0;width:100%;max-width:440px;table-layout:fixed;font:500 14.5px/1 var(--font-data);margin-top:4px}
+  #tab-chain .bl th{font:italic 500 17px/1.1 var(--it);padding:0 0 4px;text-align:center} #tab-chain .bl th:first-child{text-align:right;padding-right:12px;width:31%;white-space:nowrap}
+  #tab-chain .bl td{padding:1.5px;height:33px} #tab-chain .bl td div{height:30px;line-height:30px;text-align:center}
+  #tab-chain .bl .wt{text-align:right;padding-right:12px;font-weight:600}
+  #tab-chain .bl .end td{border-top:2px solid var(--ink);padding-top:5px;font-weight:600;text-align:center;height:38px;font-size:16px} #tab-chain .bl .end td:first-child{text-align:right;padding-right:12px;font:italic 560 20px/1 var(--it);white-space:nowrap}
+  #tab-chain .bl .end sup{font-style:normal;font-family:var(--font-display);color:var(--route)}
+  #tab-chain #chMem{height:480px} #tab-chain #chGap{height:330px} #tab-chain #chRound,#tab-chain #chTrap{height:230px}
+  @media (max-width:1050px){#tab-chain .mem>div:first-child{order:2}}
+  #tab-chain .pair{display:grid;gap:30px clamp(28px,3.4vw,64px)}
+  #tab-chain .cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:start;margin-top:12px}
+  #tab-chain .both{margin-top:1.4rem;font-size:var(--step-1);line-height:1.5}
+  #tab-chain #chGam{height:400px}
+  #tab-chain .twin3{display:grid;gap:4px 26px;margin-top:8px} #tab-chain .twin3 label{display:block;font-size:.95rem} #tab-chain .twin3 output{font:600 .95em var(--font-data)}
+  #tab-chain .gam .cols3{margin-top:1.8rem}
+  #tab-chain #chGamM .mx{--lab:29px;--cw:calc((min(100vw,560px) - 36px - 30px)/7);--chh:32px;--num:clamp(10.6px,3vw,13.5px)}
+  #tab-chain #chGamM .mx th{font:500 12.5px/1.2 var(--font-data)}
+  @media (min-width:700px){
+    #tab-chain .twin3{grid-template-columns:repeat(3,minmax(0,1fr))} #tab-chain #chMem{height:300px}
+    #tab-chain .start{grid-template-columns:repeat(2,minmax(0,1fr))} #tab-chain .start .words{grid-column:1/-1}
+  }
+  @media (min-width:1000px){
+    #tab-chain .cols3{grid-template-columns:repeat(3,minmax(0,1fr))} #tab-chain .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #tab-chain .exact{grid-template-columns:.62fr 1fr 1fr} #tab-chain .flip{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+    #tab-chain #chGam{height:480px} #tab-chain #chGamM .mx{--cw:clamp(42px,3.7vw,58px);--chh:36px;--num:clamp(12px,.95vw,14.5px);--lab:34px}
+    #tab-chain .gam .duo{grid-template-columns:minmax(0,1fr) auto} #tab-chain #chGamSay{max-width:calc(34px + 7*clamp(42px,3.7vw,58px))}
+    #tab-chain .both{columns:2;column-gap:clamp(28px,3.4vw,64px)} #tab-chain #chMem{height:372px}
+  }
+  @media (min-width:1100px){
+    #tab-chain .start{grid-template-columns:minmax(0,.86fr) minmax(0,1fr) minmax(0,1.06fr)} #tab-chain .start .words{grid-column:auto}
+    #tab-chain #chMix{height:262px}
+  }
   footer{margin-top:3rem;padding-top:1.4rem;border-top:1px solid var(--hair);display:flex;gap:1.4rem;align-items:center;font-family:var(--font-data);font-size:.8rem;color:var(--contour)}
   footer .sig{width:64px}
 </style>
@@ -213,7 +363,7 @@
   </div>
 </header>
 
-<nav class="tabs" aria-label="Views"><a href="#bench" data-tab="bench" aria-current="page">The bench</a><a href="#recurrence" data-tab="recurrence">The recurrence</a><a href="#atlas" data-tab="atlas">The atlas</a><a href="#return" data-tab="return">The first return</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#bench" data-tab="bench" aria-current="page"><span>The </span>bench</a><a href="#recurrence" data-tab="recurrence"><span>The </span>recurrence</a><a href="#atlas" data-tab="atlas"><span>The </span>atlas</a><a href="#return" data-tab="return"><span>The </span>first return</a><a href="#chain" data-tab="chain"><span>The </span>chain</a></nav>
 
 <div id="tab-bench">
 <section class="bench">
@@ -730,6 +880,140 @@
 
 </div><!-- /tab-return -->
 
+
+<div id="tab-chain" hidden>
+
+<section class="rhero">
+  <div>
+    <p class="eyebrow">M343 · Markov chains</p>
+    <h2>Multiply again, see a day further</h2>
+    <p class="lede">A Markov chain hops between a few states, and where it goes next depends only on where it is now. Put the chance of every hop in a grid called <var>P</var>. Multiply that grid by itself and you have the chances for two steps, then three, then as many as you like. The gambler on the bench is one of these chains, and we'll come back to him. First, something with only three states: the weather.</p>
+  </div>
+  <div>
+    <div class="tex" data-tex="P^{(n)} = P^{\,n} \qquad\quad a^{(n)} = a^{(0)}\,P^{\,n}"></div>
+    <p class="caption">P holds the chances for one step, and P⁽ⁿ⁾ holds them for n steps, with a row for each place you might start. a⁽⁰⁾ is what you know about the start, written as a row of chances. a⁽ⁿ⁾ is what that has turned into n steps later. The weather is made up. The maths isn't.</p>
+  </div>
+</section>
+
+<section class="week" id="chWeek" aria-label="A week of weather, one multiplication a day">
+  <div class="stage" id="chStage">
+    <p class="say" aria-live="polite"><span id="chSay">Each thread is a 1% chance, 100 to a rope. One rope for each kind of today.</span></p>
+    <canvas id="chCv" role="img" aria-label="Three ropes of thread woven through a week"></canvas>
+    <input type="range" id="chDay" min="0" max="7" step="0.01" value="0" aria-label="Day">
+  </div>
+  <div class="strip" id="chStrip"></div>
+  <div class="mulwrap"><div class="mul" id="chMul"></div></div>
+  <div class="bar" role="group" aria-label="Playback"><button class="btn" id="chBack" type="button">Back</button><button class="btn" id="chPlay" type="button">Play</button><button class="btn btn--ink" id="chNext" type="button">Next day</button></div>
+</section>
+
+<section class="rsec cols3">
+  <div>
+    <h3>Reading the loom</h3>
+    <p>Colour is where a thread started, and the lane it's in is the weather that day. So amber in the rain lane on day 2 is a sunny today that has turned to rain. That's 32 threads out of 100, which is the 0.32 in the top right corner of $P^2$.</p>
+    <p>Every slab of colour is one cell of the matrix for that day. Rows are where you start and columns are where you end up. Pick any slab or any cell and it will show you its threads.</p>
+  </div>
+  <div>
+    <h3>Why it has to be multiplying</h3>
+    <div class="eq" data-mx="p_{ij}^{(n)}=\sum_k\, p_{ik}^{(n-1)}\,p_{kj}"></div>
+    <p>To be in rain on day 2 you have to come through some weather on day 1: sun, cloud or rain. Those are three separate routes. Along a route the chances multiply, because the second step only depends on where the first one landed. You can't take two routes at once, so across routes they add.</p>
+    <p>Multiply along, add across. That's a row times a column, and doing it for every start and every finish is multiplying two matrices.</p>
+  </div>
+  <div>
+    <h3>Pause on any day</h3>
+    <div class="eq" data-mx="P^{(m+n)}=P^{(m)}\,P^{(n)}"></div>
+    <p>The pause doesn't have to be the day before. On day 4, pause on day 2 instead of day 3 and you're multiplying $P^2$ by $P^2$. The two matrices on the left change, and the answer doesn't.</p>
+    <p>These are the <strong>Chapman–Kolmogorov equations</strong>, and they come with a short cut. Square $P$, square the answer, then square that. Three multiplications, and you're eight days ahead.</p>
+    <p><button class="btn" id="chCK" type="button">Show me on day 4</button></p>
+  </div>
+</section>
+
+<section class="rsec start">
+  <div class="words">
+    <h3>When you don't know where you start</h3>
+    <p>Each rope above starts with certainty. More often you only have chances for today, so write them as a row that adds up to 1. That row is the <strong>initial distribution</strong>:</p>
+    <div class="eq" id="chA0"></div>
+    <p>Multiply it by $P$ and you have tomorrow's row. Do that $n$ times and you have day $n$:</p>
+    <div class="eq" data-mx="a^{(n)}=a^{(n-1)}P=a^{(0)}P^{\,n}"></div>
+    <p>Being certain is just a special case. $a^{(0)}=(1\;\;0\;\;0)$ picks out the top row of $P^n$, and any other start is a blend of the three rows. Once the rows match, the blend can't make any difference. That's why the start gets forgotten.</p>
+  </div>
+  <div class="map">
+    <div class="tri"><canvas id="chTri" role="img" aria-label="A triangle holding every possible starting row, with smaller triangles inside it for tomorrow and the days after"></canvas><button id="chPin" type="button" aria-label="Today's chances. Use the arrow keys to move."></button></div>
+    <div class="btns" id="chPre"><button class="btn small" type="button" data-a="100,0,0">Certain sun</button><button class="btn small" type="button" data-a="50,30,20">50, 30, 20</button><button class="btn small" type="button" data-a="34,33,33">No idea</button><button class="btn small" type="button" data-a="30,25,45">The long-run mix</button></div>
+    <p class="caption">Every row of three chances that adds up to 1 is a point in this triangle. Drag the red one. Wherever you put it, tomorrow lands in the smaller triangle, day 2 in the sliver inside that, and so on down to a single point, π.</p>
+  </div>
+  <div class="mixed">
+    <canvas id="chMix" role="img" aria-label="One hundred threads shared out by today's chances"></canvas>
+    <input type="range" id="chMixDay" min="1" max="7" step="1" value="1" aria-label="Day to work out">
+    <div id="chBlend"></div>
+  </div>
+</section>
+
+<section class="rsec duo mem">
+  <div>
+    <canvas id="chMem" role="img" aria-label="Threads leaving one lane, grouped by where they began"></canvas>
+    <div class="btns" id="chLane" role="group" aria-label="Which lane on day 1"><button class="btn small" type="button" data-l="0">Sunny on day 1</button><button class="btn small" type="button" data-l="1">Cloudy on day 1</button><button class="btn small" type="button" data-l="2">Raining on day 1</button></div>
+  </div>
+  <div>
+    <h3>The one rule: no memory</h3>
+    <div class="eq" data-mx="\begin{aligned}&amp;\mathrm{P}(X_{n+1}=j\mid X_n=i\text{ and the past})\\&amp;\quad=\mathrm{P}(X_{n+1}=j\mid X_n=i)=p_{ij}\end{aligned}"></div>
+    <p>That's the <strong>Markov property</strong>. To say what happens next you need to know where the chain is now, and nothing about how it got there.</p>
+    <p>You can see it in the threads. <span id="chMemSay"></span> The colour is the thread's past, and it makes no difference.</p>
+    <p>Two more things are built into $P$. Each row adds up to 1, because you have to end up somewhere. (Columns don't have to: these come to 1, 0.8 and 1.2.) And the same $P$ is used every day, which is called being <strong>homogeneous</strong>. If winter ran on different chances from summer, you'd multiply a different matrix for each day instead of taking powers of one.</p>
+  </div>
+</section>
+
+<section class="rsec duo flip">
+  <div>
+    <h3>Where it settles</h3>
+    <div class="eq" data-mx="\pi=\pi P,\qquad \pi_1+\pi_2+\pi_3=1"></div>
+    <p>Is there a row that $P$ leaves alone? Yes: if today's chances are 0.30, 0.25 and 0.45, so are tomorrow's, and the day after's. That's the <strong>stationary distribution</strong>, $\pi$, and you find it by solving those equations. The threads still swap lanes every day. It's only the totals that stand still, and you can watch that happen by choosing the long-run mix above.</p>
+    <p>For this chain it's also where every start ends up: the one row that all three rows of $P^n$ are heading for.</p>
+    <p>It has another meaning too. $1/\pi_j$ is the average time between visits to state $j$. That's 3⅓ days for sun, 4 for cloud and about 2.2 for rain. It's the question from <a href="#return">the first return tab</a> again, with a kinder answer. There, a fair walk was sure to come home, but its average wait was infinite.</p>
+  </div>
+  <div>
+    <canvas id="chGap" role="img" aria-label="The chance of sun each day from the three starting points, closing in on 0.30"></canvas>
+    <p class="caption">The chance of sun, from each start. The gap between starting in sun and starting in rain halves every day: 1, then 0.5, 0.25, 0.125. That 0.5 is an eigenvalue of P. The largest eigenvalue is always 1, and the next one down sets how fast a chain forgets.</p>
+  </div>
+</section>
+
+<section class="rsec">
+  <h3>Two ways to remember for ever</h3>
+  <div class="pair">
+    <div><canvas id="chRound" role="img" aria-label="Three ropes that swap lanes in turn and never mix"></canvas>
+      <div class="cap"><div class="eq" data-mx="\begin{pmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{pmatrix}"></div><p><strong>Going round in circles.</strong> Sun always turns to cloud, cloud to rain and rain to sun. The colours never mix, and $P^3$ is back to where it began. You can only get back to a state every third day, so this chain has <strong>period 3</strong>, and $P^n$ never settles.</p></div></div>
+    <div><canvas id="chTrap" role="img" aria-label="Two ropes that never leave their lanes, with a third shared out between them"></canvas>
+      <div class="cap"><div class="eq" data-mx="\begin{pmatrix}1&amp;0&amp;0\\0.3&amp;0.4&amp;0.3\\0&amp;0&amp;1\end{pmatrix}"></div><p><strong>Falling into a trap.</strong> Here sun and rain are for keeps: once you're in, you never leave. They're <strong>absorbing states</strong>. $P^n$ does settle, but its rows stay different, so where you started still decides where you finish.</p></div></div>
+  </div>
+  <p class="both">Rule both of those out and a chain with a finite number of states always forgets. If you can get from every state to every other, the chain is <strong>irreducible</strong>. If it isn't locked into a rhythm, it's <strong>aperiodic</strong>. With both, every row of $P^n$ heads for the same $\pi$.</p>
+</section>
+
+<section class="rsec gam">
+  <h3>The gambler is a chain too</h3>
+  <div class="duo">
+    <div>
+      <canvas id="chGam" role="img" aria-label="One hundred games, each a thread moving up or down by a pound until it reaches £0 or £6"></canvas>
+      <div class="twin3">
+        <div><label for="chGj">Starts with <output id="chGjO">£3</output></label><input type="range" id="chGj" min="1" max="5" step="1" value="3"></div>
+        <div><label for="chGp">Wins a bet, p = <output id="chGpO">0.50</output></label><input type="range" id="chGp" min="0.3" max="0.7" step="0.01" value="0.5"></div>
+        <div><label for="chGn">Bets, n = <output id="chGnO">∞</output></label><input type="range" id="chGn" min="0" max="31" step="1" value="31"></div>
+      </div>
+    </div>
+    <div><div id="chGamM"></div><p class="caption" id="chGamSay"></p></div>
+  </div>
+  <div class="cols3">
+    <div><h4>Same machine, different matrix</h4><p>His states are the pounds in his pocket. From anywhere in between he goes up £1 with chance $p$ or down £1 with chance $q$. The corners are 1s, because £0 and £6 are both traps. So this is a chain that never forgets, and that's why his starting money matters.</p></div>
+    <div><h4>A row on the left runs it forwards</h4><p>His $a^{(0)}$ is a single 1, because he knows what's in his pocket. Each multiplication by $P$ moves that row on by one bet. It's the walk field on <a href="#bench">the bench</a>: every upright slice of it is one $a^{(n)}$.</p></div>
+    <div><h4>A column on the right runs it backwards</h4><p>Take a column with a 1 for ruined and 0s for everything else. Each multiplication by $P$ turns it into the chance of being ruined within one more bet, from every starting amount at once. It's the string of beads on <a href="#recurrence">the recurrence tab</a>: one sweep is one $P$, and where it settles is $\theta_j$.</p></div>
+  </div>
+</section>
+
+<section class="rsec cols3 exact">
+  <div><h3>What's exact here</h3></div>
+  <div><p>Every matrix is worked out in your browser by multiplying the one before it by $P$. Threads have to be whole, so each slab is the exact chance rounded to a whole 1%. In the loom at the top, nothing needs rounding on days 1 and 2. After that, the number moving from one lane to another can be out by up to one thread.</p></div>
+  <div><p>The weather is invented, and chosen so that the rows first agree to two decimal places on day 7. Look at the big matrices and they still differ in the third. Real weather isn't quite a Markov chain either: knowing yesterday as well as today would improve the forecast a little.</p></div>
+</section>
+
+</div><!-- /tab-chain -->
 
 <footer>
   <span class="sig" id="sig2"></span>
@@ -1387,14 +1671,15 @@ changed();
 const $ = id => document.getElementById(id);
 const Hh = window.RUIN_H;
 
-/* ---------- tabs (hash routed: #bench, #recurrence, #atlas, #return) ---------- */
+/* ---------- tabs (hash routed: #bench, #recurrence, #atlas, #return, #chain) ---------- */
 let first2 = true;
 function showTab(name){
-  const TABS=['bench','recurrence','atlas','return'], t = TABS.includes(name) ? name : 'bench';
+  const TABS=['bench','recurrence','atlas','return','chain'], t = TABS.includes(name) ? name : 'bench';
   TABS.forEach(k=>{ const el=$('tab-'+k); if(el) el.hidden = k!==t; });
   document.querySelectorAll('.tabs a').forEach(a=>{ if(a.dataset.tab===t) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if(t!=='recurrence') setPlay(false);
   if(window.__returnShow) window.__returnShow(t==='return');
+  if(window.__chainShow) window.__chainShow(t==='chain');
   if(t==='bench'){ if(window.__ruinRender) window.__ruinRender(); }
   else if(t==='atlas'){ if(window.__atlasRender) window.__atlasRender(); }
   else if(t==='recurrence'){ drawAll2(); if(first2){ first2=false; setPlay(true); } else if(Hh && R.u && maxErr()>1e-7) setPlay(true); }
@@ -2165,6 +2450,365 @@ let seen=false;if(calm)v=END;
 const eye=new IntersectionObserver(es=>{if(!seen&&es.some(e=>e.isIntersecting)){seen=true;if(!calm)start()}},{threshold:.45});eye.observe(cv);
 window.__returnShow=shown=>{if(shown)fit();else if(on){on=false;render()}};
 if(!root.hidden)window.__returnShow(true);
+})();
+</script>
+<script>
+/* ---------- fifth tab: the chain ---------- */
+(()=>{
+'use strict';
+const root=document.getElementById('tab-chain'),$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- matrices ---------- */
+const times=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));
+const powers=(M,n)=>{const o=[M.map((r,i)=>r.map((_,j)=>+(i===j)))];while(o.length<=n)o.push(times(o[o.length-1],M));return o};
+const P=[[.6,.2,.2],[.3,.4,.3],[.1,.2,.7]],N=7,PW=powers(P,N),NAME=['sun','cloud','rain'],Cap=s=>s[0].toUpperCase()+s.slice(1);
+/* two() is what a thread count shows; tidy() keeps every exact digit it can, up to d places */
+const two=x=>(Math.round(x*100+1e-7)/100).toFixed(2);
+const tidy=(x,d=4)=>{const s=(Math.round(x*10**d+1e-7)/10**d).toFixed(d);return s.replace(/\.?0+$/,'')};
+const exact=(x,d=4)=>Math.abs(x*10**d-Math.round(x*10**d))<1e-6;
+
+/* ---------- small tools ---------- */
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k,lin=(t,a,b)=>clamp((t-a)/(b-a)),soft=x=>x*x*(3-2*x),io=t=>t<.5?4*t*t*t:1-((2-2*t)**3)/2;
+const C={paper:'#EDE7D3',ink:'#4A3823',contour:'#7A5C3E',index:'#5A4225',teal:'#3E7C8C',amber:'#E0922B',red:'#C0432B'},SKY=[C.amber,C.contour,C.teal];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgba=(h,a)=>`rgba(${hex(h)},${a})`;
+const blend=(a,b,t)=>{const A=hex(a),B=hex(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t))})`};
+/* yarn: five close shades of an ink, one per thread, so fine threads never shimmer into bands */
+const yarn=c=>[blend(c,C.ink,.16),blend(c,C.ink,.07),c,blend(c,C.paper,.12),blend(c,C.paper,.24)],shade=t=>(t*37+t*t%11*3)%5;
+const FT={sans:'"Public Sans",system-ui,sans-serif',serif:'Fraunces,Georgia,serif',it:'"Fraunces Italic",Fraunces,Georgia,serif',mono:'"IBM Plex Mono",ui-monospace,monospace'};
+const tx=(g,s,x,y,{size=14,font='sans',w=400,al='left',col=C.ink,halo=0,a=1}={})=>{if(a<=0)return 0;const o=g.globalAlpha;g.globalAlpha=o*a;g.font=`${font==='it'?'italic ':''}${w} ${size}px ${FT[font]}`;g.textAlign=al;g.textBaseline='alphabetic';
+  if(halo){g.lineJoin='round';g.strokeStyle=C.paper;g.lineWidth=halo;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y);g.globalAlpha=o;return g.measureText(s).width};
+const fit=(cv,g)=>{const r=cv.getBoundingClientRect(),d=Math.min(3,Math.max(1,devicePixelRatio||1));if(!r.width)return null;const W=r.width,H=r.height,w=Math.round(W*d),h=Math.round(H*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.setTransform(d,0,0,d,0,0);return{W,H,d}};
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+/* one clock for everything that moves on this tab */
+const live=new Set();let raf=0,last=0;
+const beat=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;for(const f of[...live])if(f(dt,now)===false)live.delete(f);raf=live.size&&!root.hidden?requestAnimationFrame(beat):0};
+const run=f=>{live.add(f);if(!raf&&!root.hidden){last=performance.now();raf=requestAnimationFrame(beat)}};
+const tween=(sec,f,done)=>{let t=0;const g=dt=>{t+=dt;const k=calm?1:clamp(t/sec);f(k);if(k>=1){done&&done();return false}};run(g);return()=>live.delete(g)};
+
+/* ---------- weaving: whole threads that carry the chances through the chain ----------
+   Each day's count is the exact probability rounded to a whole thread, and the threads that go from one lane to
+   another are the whole numbers closest to the exact products. Who goes where is dealt evenly across every past. */
+const share=(n,w)=>{const s=w.reduce((a,b)=>a+b,0)||1,e=w.map(x=>n*x/s),f=e.map(x=>Math.floor(x+1e-9));let left=n-f.reduce((a,b)=>a+b,0);
+  e.map((x,i)=>[x-f[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).forEach(([,i])=>{if(left>0){f[i]++;left--}});return f};
+function bundles(r,c,T){let best,be=1e9;const lo=T.map(q=>q.map(x=>Math.max(0,Math.floor(x)-2)));
+  for(let a=lo[0][0];a<lo[0][0]+6;a++)for(let b=lo[0][1];b<lo[0][1]+6;b++){const z=r[0]-a-b;if(z<0)continue;
+    for(let d=lo[1][0];d<lo[1][0]+6;d++)for(let e=lo[1][1];e<lo[1][1]+6;e++){const y=r[1]-d-e,F=[[a,b,z],[d,e,y],[c[0]-a-d,c[1]-b-e,c[2]-z-y]];let er=0;
+      for(let k=0;k<3;k++)for(let j=0;j<3;j++){const f=F[k][j];if(f<0||f&&!T[k][j])er=1e9;er+=(f-T[k][j])**2}
+      if(er<be){be=er;best=F}}}
+  return best}
+function deal(paths,want){const m=paths.length,got=want.map(()=>0);paths.forEach((p,q)=>{let b=-1,bv=-1e9;want.forEach((w,j)=>{if(got[j]<w){const x=w*(q+1)/m-got[j]+(q*7+j*13)%5*1e-6;if(x>bv){bv=x;b=j}}});got[b]++;p.push(b)})}
+const past=d=>(a,b)=>{for(let i=d;i>=0;i--)if(a[i]!==b[i])return a[i]-b[i];return 0};
+function weave(M,n,starts){const pw=powers(M,n),count=pw.map(Q=>starts.map((c,s)=>share(c,Q[s]))),T=[];
+  starts.forEach((c,s)=>{const all=Array.from({length:c},()=>[s]);
+    for(let d=0;d<n&&c;d++){const r=count[d][s],F=bundles(r,count[d+1][s],r.map((_,k)=>M[k].map(m=>c*pw[d][s][k]*m)));
+      r.map((_,k)=>all.filter(p=>p[d]===k)).forEach((g,k)=>deal(g.sort(past(d)),F[k]))}
+    all.forEach(p=>T.push({s,g:s,p}))});
+  return{n,K:M.length,T,count}}
+/* where each thread sits each day: by lane, then by colour, then so that neighbours travel together */
+function places({T,n}){const out=[];let was=T.map((_,i)=>i);
+  for(let d=0;d<=n;d++){const key=t=>{const p=T[t].p,a=d?p[d-1]:p[d],b=d<n?p[d+1]:p[d];return(a+b)*10+a};
+    const s=[];T.map((_,i)=>i).sort((x,y)=>T[x].p[d]-T[y].p[d]||T[x].g-T[y].g||key(x)-key(y)||was[x]-was[y]).forEach((t,i)=>s[t]=i);out.push(s);was=s}
+  return out}
+/* a piece of cloth: geometry and drawing for one weave */
+function cloth(w,{x0,x1,y0,h,gap,W},inks=SKY){
+  const slot=places(w),m=w.T.length,pit=(h-(w.K-1)*gap)/m,yn=inks.map(yarn),zed=w.T.map((_,i)=>i).sort((a,b)=>a*7919%m-b*7919%m||a-b);
+  const X=d=>x0+(x1-x0)*d/w.n,Y=(t,d)=>y0+(slot[d][t]+.5)*pit+w.T[t].p[d]*gap,col=t=>yn[w.T[t].g][shade(t)];
+  const path=(g,t,a,b)=>{g.beginPath();g.moveTo(X(a),Y(t,a));for(let d=a;d<b;d++){const p=X(d),q=X(d+1),k=(q-p)/2;g.bezierCurveTo(p+k,Y(t,d),q-k,Y(t,d+1),q,Y(t,d+1))}g.stroke()};
+  const tops=d=>{const c=Array(w.K).fill(0);w.T.forEach(t=>c[t.p[d]]++);let y=y0;return c.map(n=>{const o={y,h:n*pit};y+=o.h+gap;return o})};
+  const pins=(g,d)=>{g.fillStyle=C.ink;tops(d).forEach(o=>g.fillRect(X(d)-.75,o.y,1.5,o.h))};
+  const rope=(g,d,a,b)=>{w.T.forEach((_,t)=>{g.fillStyle=col(t);g.fillRect(a,Y(t,d)-pit/2,b-a,pit+.35)})};
+  /* height of a thread part-way between two days */
+  const at=(t,x)=>{const d=Math.min(w.n-1,Math.floor(x)),u=x-d;let s=u;for(let i=0;i<9;i++)s-=(1.5*s-1.5*s*s+s*s*s-u)/(1.5-3*s+3*s*s);return mix(Y(t,d),Y(t,d+1),soft(clamp(s)))};
+  const all=g=>{g.lineWidth=pit*.78;for(const t of zed){g.strokeStyle=col(t);path(g,t,0,w.n)}rope(g,0,0,x0);rope(g,w.n,x1,W);for(let d=0;d<=w.n;d++)pins(g,d)};
+  /* a gap whose threads have just landed rings like a plucked string; s is seconds since landing */
+  const ring=(g,d,s)=>{const a=X(d),b=X(d+1),k=(b-a)/2,env=Math.exp(-s/.17)*Math.sin(s*33),big=h/35;g.save();g.beginPath();g.rect(a,y0-14,b-a,h+28);g.clip();g.lineWidth=pit*.78;
+    for(const t of zed){const p=Y(t,d),q=Y(t,d+1),z=q-p,am=(Math.sign(z)||(t%2?1:-1))*(big*.12+big*Math.min(1,Math.abs(z)/(h*.6)))*env*1.33;g.strokeStyle=col(t);g.beginPath();g.moveTo(a,p);g.bezierCurveTo(a+k,p+am,b-k,q+am,b,q);g.stroke()}
+    g.restore();pins(g,d);pins(g,d+1)};
+  return{w,X,Y,pit,col,path,tops,pins,rope,at,all,ring,zed,x0,x1,y0,h,gap,W}}
+/* draw once, keep the picture */
+function keep(W,H,d,f){const c=document.createElement('canvas');c.width=Math.round(W*d);c.height=Math.round(H*d);const g=c.getContext('2d');g.scale(d,d);f(g);return c}
+
+/* ---------- a matrix on the page ---------- */
+const tint=(ink,p)=>rgba(ink,(.07+.5*Math.sqrt(clamp(p))).toFixed(3));
+function Grid(host,cls,{rows=NAME,cols=NAME,inks=SKY,btn=false,say}={}){
+  const f=el('figure','mx '+cls),cap=el('figcaption'),tb=el('table'),hd=el('thead'),bd=el('tbody'),hr=el('tr'),cell=[],now=[];
+  hr.append(el('td'));cols.forEach(c=>{const t=el('th','',c);t.scope='col';hr.append(t)});hd.append(hr);
+  rows.forEach((r,i)=>{const tr=el('tr'),t=el('th','',r);t.scope='row';tr.append(t);cell.push(cols.map(()=>{const d=el('td'),b=el(btn?'button':'div','c','<span></span>');if(btn)b.type='button';d.append(b);tr.append(d);return b}));now.push(cols.map(()=>null));bd.append(tr)});
+  const box=el('i','hl');box.style.opacity=0;tb.append(hd,bd);f.append(cap,tb,box);host.append(f);let R=null;
+  const G={f,cap,cell,box,
+    title(nm,ft=''){const h=`<span class="nm">${nm}</span><span class="ft">${ft}</span>`;if(cap._h!==h){cap._h=h;cap.innerHTML=h}},
+    /* v: number, text, and how far the number has rolled into place */
+    put(i,j,v,s,k=1){const c=cell[i][j],w=now[i][j],key=v==null?'':s;if(w!==key){now[i][j]=key;c.firstChild.textContent=key;c.style.background=v==null?'none':tint(typeof inks==='function'?inks(i,j):inks[i],v);c.classList.toggle('wait',v==null);if(btn&&say)c.setAttribute('aria-label',v==null?'not worked out yet':say(i,j,s))}
+      const kk=v==null?1:k;if(c._k!==kk){c._k=kk;c.firstChild.style.transform=kk>=1?'':`translateY(${(1-kk)*75}%)`;c.style.opacity=kk>=1?'':kk}},
+    measure(){const o=f.getBoundingClientRect();R=cell.map(r=>r.map(c=>{const b=c.parentNode.getBoundingClientRect();return{x:b.left-o.left,y:b.top-o.top,w:b.width,h:b.height}}))},
+    ring(a,b,c,d){if(a==null){box.style.opacity=0;return}if(!R)G.measure();const p=R[a][b],q=R[c][d];Object.assign(box.style,{opacity:1,left:p.x+'px',top:p.y+'px',width:q.x+q.w-p.x+'px',height:q.y+q.h-p.y+'px'})},
+    fade(ok){cell.forEach((r,i)=>r.forEach((c,j)=>c.parentNode.classList.toggle('far',!!ok&&!ok(i,j))))}};
+  return G}
+const power=n=>`P<sup>${n}</sup>`,span=(a,b)=>`${a?'day '+a:'today'} to day ${b}`;
+
+/* ---------- the week, as a film: chapter 0 is today, chapter n multiplies in day n ---------- */
+const LEN=[3.4,4.4,13.2,4,3.4,3.2,3.2,5],SLIDE=.6,GO=.45,LAND=1.95,CELL=.145;
+const WHY={dim:2.5,ln:[4,5.9,7.8],fly:.75,tot:9.7,home:10.35,end:12.4};
+const SAY=[[[0,'Each thread is a 1% chance, 100 to a rope. One rope for each kind of today.']],
+  [[0,'Multiply by P once, and that’s tomorrow.']],
+  [[0,'The answer goes back in on the left. Multiply again for day 2.'],[WHY.dim,null]],
+  [[0,'Every new day is one more P.']],[[0,'The colours are starting to even out.']],[[0,'Every lane is heading for the same mix.']],[[0,'The rows are nearly the same now.']],
+  [[0,'Every row reads the same. Where it started no longer matters.']]];
+const cv=$('#chCv'),g=cv.getContext('2d');let W=0,H=0,K,full,wide=false;
+let v=0,on=false,opening=null,sel={i:0,j:2},cut=0,spot=null,lit=0,seen=false,pick=null,said='';
+const week=weave(P,N,[100,100,100]);
+const mulEl=$('#chMul'),strip=$('#chStrip');
+const GA=Grid(mulEl,'a'),opX=mulEl.appendChild(el('div','op x','×')),GB=Grid(mulEl,'b',{inks:[C.ink,C.ink,C.ink]}),brk=mulEl.appendChild(el('i','brk')),opQ=mulEl.appendChild(el('div','op q','=')),GR=Grid(mulEl,'r',{btn:true,say:(i,j,s)=>`${Cap(NAME[i])} today to ${NAME[j]} on day ${day()}: ${s}. Show the sum.`});
+const sum=el('div','sum');mulEl.append(sum);
+sum.innerHTML=`<p class="q" id="chQ"></p>`+[0,1,2].map(k=>`<div class="ln"><span class="w"></span><b></b><i>×</i><b></b><i>=</i><b></b></div>`).join('')+`<div class="tot"><span class="w">add them up</span><small></small><b></b></div>`;const cutEl=el('div','cut');cutEl.id='chCut';
+const seat=()=>(innerWidth>=1100?sum:mulEl).append(cutEl);seat();
+const LN=[...sum.querySelectorAll('.ln')].map(l=>({l,w:l.children[0],a:l.children[1],x:l.children[2],b:l.children[3],q:l.children[4],p:l.children[5]})),TOT={r:sum.querySelector('.tot'),n:sum.querySelector('.tot small'),b:sum.querySelector('.tot b')};
+const MINI=Array.from({length:N+1},(_,n)=>{const G=Grid(strip,'mini');G.title(power(n));G.f.dataset.n=n;return G});
+const chap=()=>Math.min(N,Math.floor(v)),day=()=>chap(),END=.9999;
+
+/* everything about chapter c at s seconds, worked out from the clock alone, so it can be scrubbed */
+function scene(c,s){const o={c,s,day:c?c-1+soft(lin(s,GO,LAND)):0,land:c?s-LAND:-1,slide:c>1?io(lin(s,0,SLIDE)):1,scan:-1,fill:q=>1,dim:0,via:[1,1,1],e:[1,1,1],p:[1,1,1],tot:1,home:1,sum:1};
+  if(!c){o.fill=()=>0;o.sum=0;return o}
+  if(s<LAND)o.scan=clamp(Math.floor((s-GO-.05)/CELL),0,8);
+  o.fill=q=>lin(s,GO+.05+q*CELL,GO+.05+q*CELL+.22);
+  if(c===2){o.sum=lin(s,WHY.dim,WHY.dim+.4);o.dim=o.sum*(1-lin(s,WHY.end,WHY.end+.45));WHY.ln.forEach((t,k)=>{o.e[k]=io(lin(s,t,t+WHY.fly));o.p[k]=lin(s,t+WHY.fly+.05,t+WHY.fly+.3);o.via[k]=lin(s,t,t+.35)});o.tot=lin(s,WHY.tot,WHY.tot+.3);o.home=io(lin(s,WHY.home,WHY.home+.6))}
+  else{o.sum=lin(s,LAND,LAND+.25);[0,1,2].forEach(k=>{o.e[k]=io(lin(s,LAND+.05+k*.12,LAND+.6+k*.12));o.p[k]=lin(s,LAND+.6+k*.12,LAND+.8+k*.12)});o.tot=lin(s,LAND+1,LAND+1.2)}
+  return o}
+
+/* ---------- drawing the loom ---------- */
+function layout(){const f=fit(cv,g);if(!f)return;W=f.W;H=f.H;wide=innerWidth>=1100;seat();const big=W>=900,x0=big?Math.max(84,W*.072):W*.139,x1=W-(big?Math.max(84,W*.072):W*.139),y0=big?40:30,gap=big?Math.max(34,H*.085):Math.max(24,H*.095);
+  K=cloth(week,{x0,x1,y0,h:H-y0-4,gap,W});full=keep(W,H,f.d,K.all);
+  const r=$('#chDay');r.style.marginLeft=x0-9+'px';r.style.width=x1-x0+18+'px';
+  if(wide)MINI.forEach((G,n)=>G.f.style.left=K.X(n)+'px');else MINI.forEach(G=>G.f.style.left='');
+  GB.f.classList.toggle('bare',innerWidth<760);[GA,GB,GR,...MINI].forEach(G=>G.measure());flights();render()}
+let FL=[],tight=false;
+/* where each number in the sum flies in from */
+function flights(){const o=sum.getBoundingClientRect();LN.forEach(l=>[l.a,l.b,l.p].forEach(e=>e.style.transform=''));TOT.b.style.transform='';const mid=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
+  FL=LN.map((l,k)=>({a:NAME.map((_,i)=>{const p=mid(GA.cell[i][k]),q=mid(l.a);return[p[0]-q[0],p[1]-q[1]]}),b:NAME.map((_,j)=>{const p=mid(GB.cell[k][j]),q=mid(l.b);return[p[0]-q[0],p[1]-q[1]]})}));
+  const t=mid(TOT.b);FL.home=GR.cell.map(r=>r.map(c=>{const p=mid(c);return[p[0]-t[0],p[1]-t[1]]}));const a=GA.f.getBoundingClientRect(),r=GR.f.getBoundingClientRect(),pl=parseFloat(getComputedStyle(GR.f).paddingLeft)||0;FL.belt=[r.left+pl-a.left,r.bottom-a.bottom]}
+function drawLoom(o,hi){const t=o.day,big=W>=900,slim=W<345,fs=big?15:slim?11.5:12.5,X=K.X,xr=X(t),out=o.c===N?soft(lin(o.s,LAND+.05,LAND+.5)):0,xf=t>=N?mix(xr,W+4,out):Math.max(xr,K.x0),y0=K.y0,bot=y0+K.h;
+  g.clearRect(0,0,W,H);
+  g.globalAlpha=.085;g.drawImage(full,0,0,W,H);
+  const dim=hi?hi.a:0;
+  g.save();g.beginPath();g.rect(0,0,xf,H);g.clip();g.globalAlpha=1;g.fillStyle=C.paper;g.fillRect(0,0,xf,H);g.globalAlpha=mix(1,.13,dim);
+  const ringing=!dim&&!calm&&o.land>0&&o.land<.75;
+  if(ringing){const d=o.c-1,a=X(d),b=X(d+1),q=full.width/W;g.drawImage(full,0,0,a*q,full.height,0,0,a,H);K.ring(g,d,o.land);if(b<W)g.drawImage(full,b*q,0,(W-b)*q,full.height,b,0,W-b,H)}else g.drawImage(full,0,0,W,H);
+  g.restore();g.globalAlpha=1;
+  if(dim)picked(hi);
+  /* lane names, at the start and once the threads come out the other side */
+  const nm={font:'it',w:500,size:big?23:slim?14.5:15.5},lane=(d,x,al,a)=>K.tops(d).forEach((q,j)=>tx(g,NAME[j],x,q.y-(big?9:6),{...nm,al,a}));
+  lane(0,big?6:0,'left',1);lane(N,W-(big?6:0),'right',out);
+  for(let d=0;d<=N;d++){const w=big?62:Math.abs(d-t)<1&&d===0?46:30;if(Math.abs(X(d)-xr)>(d?w*.62:w))tx(g,d?String(d):'today',slim&&!d?Math.max(X(0),48):X(d),y0-(big?13:10),{font:'mono',size:fs,w:500,al:'center',a:t>=d-.02?.95:.5})}
+  /* the front: each thread's colour riding on the day line */
+  if(t<N&&t>0&&dim<.5&&(t%1>.004||o.c)){const e=(big?9:5)*(1-dim*2);if(e>0&&t%1>.002&&t%1<.998)for(const q of K.zed){g.fillStyle=K.col(q);g.fillRect(xr-e-1,K.at(q,t)-K.pit/2,e,K.pit+.3)}}
+  g.fillStyle=C.red;g.fillRect(xr-(big?1.75:1.25),y0-5,big?3.5:2.5,K.h+9);
+  const n=Math.round(t),lab=n?'day '+n:'today';g.font=`600 ${fs}px ${FT.mono}`;const fw=g.measureText(lab).width+(big?16:11),fx=clamp(xr-fw/2,slim&&!n?26.5:0,W-fw);g.fillRect(fx,y0-(big?31:25),fw,big?27:21);tx(g,lab,fx+fw/2,y0-(big?12.5:10),{font:'mono',size:fs,w:600,al:'center',col:C.paper})}
+/* pick out the threads behind one cell, by where they were on the day you pause */
+function picked({a,i,j,d,m,via}){const big=W>=900;g.lineCap='butt';
+  for(let k=0;k<3;k++){if(!(via[k]>0))continue;const mine=K.zed.filter(t=>{const q=week.T[t];return q.s===i&&q.p[d]===j&&(d<2||q.p[m]===k)});if(d<2&&k)continue;if(!mine.length)continue;
+    g.globalAlpha=a*via[k];g.strokeStyle=SKY[i];g.lineWidth=Math.max(1.3,K.pit*1.15);for(const t of mine){g.beginPath();g.moveTo(0,K.Y(t,0));g.lineTo(K.x0,K.Y(t,0));g.stroke();K.path(g,t,0,d)}
+    if(d>1){const ys=mine.map(t=>K.Y(t,m)),top=Math.min(...ys),x=K.X(m)+(big?[0,0,8][k]:[0,0,3][k]),under=top-(big?40:23)<K.y0,y1=under?Math.max(...ys)+(big?19:12):top-(big?24:14),nm={font:'it',w:560,size:big?19:12.5,halo:big?6:4},ct={font:'mono',w:600,size:big?17:11.5,halo:big?6:4};
+      /* name above count; on one line, underneath, when the bundle is right at the top */
+      if(under){tx(g,NAME[k],x-3,y1,{...nm,al:'right'});tx(g,String(mine.length),x+4,y1,ct)}else{tx(g,NAME[k],x,y1,{...nm,al:'center'});tx(g,String(mine.length),x,y1+(big?18:11),{...ct,al:'center'})}}
+    g.globalAlpha=1}}
+
+/* ---------- the matrices for this moment ---------- */
+const dp=()=>innerWidth<760?3:4;
+function drawMatrices(o){const c=o.c,D=dp(),m=c<2?0:cut||c-1,n=Math.max(c,1),L=c<2?PW[0]:PW[m],B=c<2?P:PW[c-m],R=PW[c],{i,j}=sel,manual=!!pick;
+  GA.title(power(c<2?0:m),c<2?'today':span(0,m));GB.title(c<2||c-m===1?'P':power(c-m),span(c<2?0:m,n));GR.title(power(n),span(0,n));
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++){GA.put(a,b,L[a][b],tidy(L[a][b],D));GB.put(a,b,B[a][b],tidy(B[a][b],D));
+    const held=c===2&&!manual&&a===i&&b===j,k=held?(o.home>=1?1:0):o.fill(a*3+b);GR.put(a,b,k>0?R[a][b]:null,tidy(R[a][b],D),held?1:k)}
+  /* the answer rides back to the left-hand side */
+  const s=o.slide;GA.f.style.transform=s<1?`translate(${FL.belt[0]*(1-s)}px,${FL.belt[1]*(1-s)}px)`:'';GA.f.style.zIndex=s<1?2:'';GA.f.style.background=s<1?C.paper:'';
+  const si=o.scan>=0?Math.floor(o.scan/3):i,sj=o.scan>=0?o.scan%3:j,show=c>0&&s>=1;mulEl.classList.toggle('fast',o.scan>=0);
+  if(show&&(o.scan>=0||o.sum>0)){GA.ring(si,0,si,2);GB.ring(0,sj,2,sj);GR.ring(si,sj,si,sj)}else[GA,GB,GR].forEach(G=>G.ring(null));
+  const deep=o.dim>0||spot;GA.fade(deep?a=>a===i:null);GB.fade(deep?(a,b)=>b===j:null);GR.fade(deep?(a,b)=>a===i&&b===j:null);
+  MINI.forEach((G,d)=>{const cur=d===c;G.f.classList.toggle('now',cur);const op=d<c||c===d?1:.3;if(G.f._o!==op)G.f.style.opacity=G.f._o=op;for(let a=0;a<3;a++)for(let b=0;b<3;b++){const k=d===c&&c?GR.cell[a][b].firstChild.textContent?1:0:1;G.put(a,b,d>c?null:k?PW[d][a][b]:null,two(PW[d][a][b]))}
+    const q=spot&&spot.d===d?spot:cur&&c&&(o.sum>0&&o.scan<0)?sel:null;q?G.ring(q.i,q.j,q.i,q.j):G.ring(null)})}
+function drawSum(o){const c=o.c,D=dp(),{i,j}=sel,m=c<2?0:cut||c-1,L=c<2?PW[0]:PW[m],B=c<2?P:PW[c-m];sum.style.setProperty('--bw',c-m>1&&c>1?'6.1ch':'3.1ch');sum.style.opacity=c?o.sum:0;sum.style.visibility=c&&o.sum>0?'':'hidden';if(!c||!FL.length)return;
+  tight=innerWidth>=760&&sum.clientWidth<(c-m>1&&c>1?395:355);const q=`${Cap(NAME[i])} today, ${NAME[j]} on day ${c}?`,Q=$('#chQ');if(Q._t!==q)Q.textContent=Q._t=q;
+  LN.forEach((l,k)=>{const x=L[i][k],y=B[k][j],z=x*y,w=tight?NAME[k]:c<2?NAME[k]+' today':`${NAME[k]} on day ${m}`,sg=exact(z,D)&&exact(x,D)&&exact(y,D)?'=':'≈';
+    if(l._t!==w+x+y+D){l._t=w+x+y+D;l.w.textContent=w;l.a.textContent=tidy(x,D);l.b.textContent=tidy(y,D);l.p.textContent=tidy(z,Math.max(D,4));l.q.textContent=sg}
+    const e=o.e[k],A=FL[k].a[i],Bb=FL[k].b[j],hop=Math.sin(Math.PI*e)*-14;l.a.style.transform=e<1?`translate(${A[0]*(1-e)}px,${A[1]*(1-e)+hop}px)`:'';l.b.style.transform=e<1?`translate(${Bb[0]*(1-e)}px,${Bb[1]*(1-e)+hop}px)`:'';
+    l.a.style.opacity=l.b.style.opacity=e>0?1:0;l.w.style.opacity=l.x.style.opacity=lin(e,.3,.9);l.q.style.opacity=l.p.style.opacity=o.p[k]});
+  const tot=PW[c][i][j],h=o.home,go=c===2&&!pick&&h>0&&h<1;TOT.b.textContent=tidy(tot,Math.max(D,4));TOT.n.textContent=tight||innerWidth<760?`${week.count[c][i][j]} threads`:`${week.count[c][i][j]} of 100 threads`;TOT.r.style.opacity=o.tot;
+  TOT.b.style.transform=go?`translate(${FL.home[i][j][0]*h}px,${FL.home[i][j][1]*h-Math.sin(Math.PI*h)*22}px) scale(${mix(1,.66,h)})`:''}
+function cutter(c){const box=$('#chCut'),m=cut||c-1,key=c+'|'+m;if(box._k===key)return;box._k=key;box.innerHTML='';if(c<3)return;box.append(el('span','','pause on day'));for(let d=1;d<c;d++){const b=el('button','btn',String(d));b.type='button';b.setAttribute('aria-pressed',d===m);b.setAttribute('aria-label',`Pause on day ${d}`);b.onclick=()=>pause(d);box.append(b)}}
+
+function render(){if(!K)return;const c=chap(),s=(v-c)*LEN[c],o=opening?opening(c,s):scene(c,s);
+  if(pick)Object.assign(o,pick);
+  drawMatrices(o);drawSum(o);cutter(c);
+  const auto=c===2&&o.dim>0?{a:o.dim,...sel,d:2,m:1,via:o.via}:null,hand=spot||lit>0?{a:lit,...(spot||last1),via:[1,1,1]}:null;
+  drawLoom(o,hand||auto);
+  let line=SAY[c].filter(a=>s>=a[0]).pop()[1];if(line===null)line=`${Cap(NAME[sel.i])} today, ${NAME[sel.j]} on day 2? That depends on day 1, so add up three routes.`;
+  if(spot)line=`Of the 100 threads that began in ${NAME[spot.i]}, ${week.count[spot.d][spot.i][spot.j]} ${week.count[spot.d][spot.i][spot.j]===1?'is':'are'} in ${NAME[spot.j]} ${spot.d?'on day '+spot.d:'today'}.`;
+  if(said!==line)$('#chSay').textContent=said=line;
+  const d=$('#chDay');if(document.activeElement!==d||on)d.value=o.day;d.setAttribute('aria-valuetext',c?'day '+Math.round(o.day):'today');
+  $('#chPlay').textContent=on?'Pause':v>=N+END-.002?'Replay':'Play';$('#chBack').disabled=v<.5&&!on;$('#chNext').textContent=c===N&&!on?'Start again':'Next day';
+  cv.setAttribute('aria-label',`${c?'Day '+c:'Today'}. Three lanes, sun, cloud and rain. ${NAME.map((n,i)=>`Threads that began in ${n}: ${PW[c][i].map((x,j)=>Math.round(x*100)+' in '+NAME[j]).join(', ')}`).join('. ')}.`)}
+let last1={i:0,j:2,d:2,m:1};
+function light(q){spot=q;if(q)last1=q;const to=q?1:0,from=lit;light.stop&&light.stop();if(calm){lit=to;render();return}light.stop=tween(.18,k=>{lit=mix(from,to,k);render()})}
+
+/* ---------- playing it ---------- */
+const tick=dt=>{if(!on)return false;const c=chap();let u=v-c+dt/LEN[c];if(u>=1){if(c===N||stopAt===c){u=END;on=false}else{v=c+1;cut=0;render();follow();return}}v=c+u;render();if(!on)return false};
+let stopAt=-1;
+const start=(stop=-1)=>{stopAt=stop;on=true;pick=null;cut=0;spot=null;lit=0;opening=null;run(tick)};
+const halt=()=>{on=false;live.delete(tick)};
+function rest(c){halt();opening=null;pick=null;cut=0;v=c+END;render();follow()}
+const follow=()=>{if(!wide){const f=MINI[chap()].f;strip.scrollTo({left:f.offsetLeft-strip.clientWidth/2+f.offsetWidth/2,behavior:calm?'auto':'smooth'})}};
+$('#chNext').onclick=()=>{const c=chap(),done=v-c>=END-.002||c===0;if(c===N&&done){v=0;calm?rest(0):start(0)}else if(calm)rest(Math.min(N,done?c+1:c));else if(done){v=c+1;start(c+1);follow()}else rest(c)};
+$('#chBack').onclick=()=>{const c=chap();rest(Math.max(0,v-c>=END-.002?c-1:c-1))};
+$('#chPlay').onclick=()=>{if(on){halt();render();return}if(v>=N+END-.002)v=0;if(calm){rest(Math.min(N,chap()+1));return}start()};
+$('#chDay').oninput=e=>{halt();opening=null;pick=null;cut=0;spot=null;lit=0;const t=+e.target.value,c=Math.min(N,Math.ceil(t-1e-6)),f=t-(c-1);
+  if(!c)v=END;else{let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b)/2;soft(m)<f?a=m:b=m}v=f>.995?c+END:c+(GO+(LAND-GO)*a)/LEN[c]}render();follow()};
+/* choosing a cell: hovering lights its threads, clicking also walks through its sum */
+function choose(i,j,fly){sel={i,j};if(!fly||calm){pick=null;render();return}choose.stop&&choose.stop();choose.stop=tween(1.15,k=>{const s=k*1.15;pick=k>=1?null:{sum:1,tot:lin(s,.95,1.1),home:1,e:[0,1,2].map(q=>io(lin(s,q*.12,.55+q*.12))),p:[0,1,2].map(q=>lin(s,.55+q*.12,.75+q*.12)),fill:()=>1};render()})}
+const resting=()=>!on&&chap()>0&&v-chap()>=(chap()===2?WHY.home+.7:LAND+.1)/LEN[chap()];
+const here=(i,j)=>({i,j,d:chap(),m:cut||Math.max(1,chap()-1)}),mouse=matchMedia('(hover:hover)').matches;
+GR.cell.forEach((r,i)=>r.forEach((c,j)=>{c.onclick=()=>{if(on)halt();if(!resting()&&chap())rest(chap());if(!chap())return;const same=spot&&spot.i===i&&spot.j===j;choose(i,j,true);if(!mouse)light(same?null:here(i,j))};
+  if(mouse){c.onmouseenter=()=>{if(!resting())return;choose(i,j,false);light(here(i,j))};c.onmouseleave=()=>light(null)}
+  c.onfocus=()=>{if(c.matches(':focus-visible')&&resting()){choose(i,j,false);light(here(i,j))}};c.onblur=()=>{if(spot)light(null)}}));
+MINI.forEach((G,d)=>{G.f.onclick=e=>{const c=e.target.closest('.c');if(c)G.cell.forEach((r,i)=>r.forEach((q,j)=>{if(q===c)sel={i,j}}));rest(d)};
+  if(mouse)G.cell.forEach((r,i)=>r.forEach((c,j)=>{c.onmouseenter=()=>{if(on||d>chap())return;light({i,j,d,m:Math.max(1,d-1)})};c.onmouseleave=()=>light(null)}))});
+/* the picture itself: a slab of colour is a cell */
+function slab(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=Math.round((x-K.x0)/(K.x1-K.x0)*N);if(d<0||d>chap()||Math.abs(x-K.X(d))>(K.x1-K.x0)/N*.3)return null;
+  const L=K.tops(d);for(let j=0;j<3;j++){let y0=L[j].y;for(let i=0;i<3;i++){const h=week.count[d][i][j]*K.pit;if(y>=y0&&y<y0+h)return{i,j,d,m:Math.max(1,d-1)};y0+=h}}return null}
+if(mouse){let was='';cv.onmousemove=e=>{if(on)return;const q=slab(e),k=q?`${q.i}${q.j}${q.d}`:'';cv.style.cursor=q?'pointer':'';if(k!==was){was=k;light(q)}};cv.onmouseleave=()=>{was='';if(spot)light(null)}}
+cv.onclick=e=>{if(on)halt();const q=slab(e);if(!q){light(null);return}if(!mouse){const same=spot&&spot.i===q.i&&spot.j===q.j&&spot.d===q.d;light(same?null:q);return}sel={i:q.i,j:q.j};if(q.d){rest(q.d);choose(q.i,q.j,true)}};
+/* pause on a different day: new matrices on the left, the same answer on the right */
+function pause(m){if(on)halt();const c=chap();v=c+END;cut=m;spot=null;lit=0;render();choose(sel.i,sel.j,true);light(here(sel.i,sel.j));clearTimeout(pause.t);pause.t=setTimeout(()=>{if(spot)light(null)},2600)}
+
+/* first look: the finished cloth, wound back to today, then woven again */
+function overture(){let t=0;v=0;const c7=N,hold=1.1,wind=1.15;opening=()=>{const o=scene(c7,LEN[c7]*END);const k=io(lin(t,hold,hold+wind));if(t<hold)return o;const dy=N*(1-k),n=Math.round(dy),q=scene(n,n?LEN[n]*END:0);q.day=dy;q.c=n;q.sum=q.sum*(1-lin(t,hold,hold+.2));q.land=9;return q};
+  on=true;const f=dt=>{if(!on){opening=null;return false}t+=dt;if(t>hold+wind+.1){opening=null;v=0;start();return false}render()};run(f)}
+
+/* ---------- starting up ---------- */
+/* ---------- maths in the text ---------- */
+const tex=(t,d)=>{try{return katex.renderToString(t,{displayMode:!!d,throwOnError:false})}catch(e){return t.replace(/</g,'&lt;')}};
+const inl=h=>h.replace(/\$([^$]+)\$([.,:;)]?)/g,(_,t,e)=>`<span style="white-space:nowrap">${tex(t)}${e}</span>`);
+for(const e of $$('[data-mx]'))e.innerHTML=tex(e.dataset.mx,1);
+for(const e of $$('.rsec p,.rsec h4'))if(e.innerHTML.includes('$'))e.innerHTML=inl(e.innerHTML);
+for(const a of $$('a[href^="#"]'))a.addEventListener('click',()=>setTimeout(()=>document.querySelector('.tabs').scrollIntoView(),0));
+$('#chCK').onclick=()=>{halt();opening=null;rest(4);$('#chWeek').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});let k=0;const step=()=>{pause([3,2,1,2][k++]);if(k<4)step.t=setTimeout(step,1900)};clearTimeout(step.t);setTimeout(step,calm?0:900)};
+/* a canvas that redraws itself when its size changes, and tells you the first time it's on screen */
+const board=(id,draw,enter)=>{const c=$(id),x=c.getContext('2d'),B={c,x,W:0,H:0,d:1,draw(){if(B.W){x.clearRect(0,0,B.W,B.H);draw(x,B.W,B.H,B)}}};
+  B.size=()=>{const f=fit(c,x);if(f){Object.assign(B,f);B.fresh=true;B.draw()}};new ResizeObserver(B.size).observe(c);
+  if(enter&&!calm){let met=false;new IntersectionObserver(es=>{if(!met&&es.some(e=>e.isIntersecting)){met=true;enter(B)}},{threshold:.35}).observe(c)}boards.push(B);return B};
+const boards=[];
+
+/* ---------- a row of chances for today ---------- */
+let a0=[50,30,20],mixDay=1,mixCloth=null,mixPic=null,mixIn=calm?1:0;
+const rowAt=n=>[0,1,2].map(j=>a0.reduce((s,x,i)=>s+x/100*PW[n][i][j],0));
+const T3=(W,H)=>{const mt=30,mb=30,s=Math.min(W-8,(H-mt-mb)/.866),cx=W/2;return{s,A:[cx,mt],at:a=>[cx+s/2*(a[2]-a[1]),mt+.866*s*(1-a[0])],un:(x,y)=>{const u=1-(y-mt)/(.866*s),d=(x-cx)/(s/2);return[u,(1-u-d)/2,(1-u+d)/2]}}};
+const tri=board('#chTri',(x,W,H)=>{const t=T3(W,H),poly=(R,fill,line,lw)=>{x.beginPath();R.forEach((r,i)=>x[i?'lineTo':'moveTo'](...t.at(r)));x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(line){x.strokeStyle=line;x.lineWidth=lw;x.lineJoin='miter';x.stroke()}};
+  poly(PW[0],rgba(C.ink,.045),C.ink,1.6);[.1,.22,.45,.7].forEach((k,i)=>poly(PW[i+1],rgba(C.ink,k),rgba(C.ink,.75),1));
+  /* the three certain starts, and where P takes each of them */
+  NAME.forEach((_,i)=>{x.strokeStyle=SKY[i];x.lineWidth=2.2;x.beginPath();PW.forEach((Q,n)=>x[n?'lineTo':'moveTo'](...t.at(Q[i])));x.stroke();PW.forEach((Q,n)=>{const[p,q]=t.at(Q[i]);x.beginPath();x.arc(p,q,n?Math.max(1.6,4.6-n*.7):6,0,7);x.fillStyle=SKY[i];x.fill()})});
+  const fs=W<380?15.5:18,[ax,ay]=t.at(PW[0][0]),[bx,by]=t.at(PW[0][1]),[cx,cy]=t.at(PW[0][2]),L={font:'it',w:500,size:fs};
+  tx(x,'sun for certain',ax,ay-12,{...L,al:'center'});tx(x,'cloud for certain',bx,by+fs+5,L);tx(x,'rain for certain',cx,cy+fs+5,{...L,al:'right'});
+  const lead=(s,p,to,al,up)=>{const a=t.at(p),b=t.at(to),w=(x.font=`italic 500 ${fs}px ${FT.it}`,x.measureText(s).width);x.strokeStyle=rgba(C.ink,.7);x.lineWidth=1;x.beginPath();x.moveTo(up?a[0]+w*.62:a[0]-4,up?a[1]-fs*.85:a[1]-5);x.lineTo(...b);x.stroke();tx(x,s,a[0],a[1],{...L,al,halo:4})};
+  lead('tomorrow',[.085,.555,.36],[.245,.355,.4],'left',1);lead('day 2',[.5,.155,.345],[.425,.243,.332],'left');
+  const pi=t.at([.3,.25,.45]);x.beginPath();x.arc(...pi,4.2,0,7);x.fillStyle=C.ink;x.fill();x.strokeStyle=C.paper;x.lineWidth=1.4;x.stroke();tx(x,'π',pi[0]+10,pi[1]+14,{font:'it',w:600,size:fs+4,halo:4});
+  /* your start */
+  x.strokeStyle=C.red;x.lineWidth=2.6;x.lineJoin='round';x.beginPath();for(let n=0;n<=N;n++)x[n?'lineTo':'moveTo'](...t.at(rowAt(n)));x.stroke();for(let n=1;n<=4;n++){const[p,q]=t.at(rowAt(n));x.beginPath();x.arc(p,q,n===mixDay?6:4.2-n*.4,0,7);x.fillStyle=C.red;x.fill();if(n===mixDay){x.strokeStyle=C.paper;x.lineWidth=2;x.stroke()}}
+  const[p,q]=t.at(a0.map(v=>v/100));Object.assign($('#chPin').style,{left:p+'px',top:q+'px'})});
+const mixB=board('#chMix',(x,W,H,B)=>{if(!mixCloth||B.fresh){B.fresh=false;const big=W>=420;mixCloth=cloth(weave(P,N,a0),{x0:big?72:62,x1:W-24,y0:24,h:H-28,gap:26,W});mixPic=keep(W,H,B.d,mixCloth.all)}
+  const K=mixCloth,k=mixIn,cut=k>=1?W:K.x0+(W-K.x0)*k;x.save();x.beginPath();x.rect(0,0,cut,H);x.clip();x.drawImage(mixPic,0,0,W,H);x.restore();
+  K.tops(0).forEach((o,j)=>tx(x,NAME[j],0,o.y-6,{font:'it',w:500,size:W<420?15:17.5}));
+  if(k>=1){x.fillStyle=C.red;x.fillRect(K.X(mixDay)-1.25,K.y0-4,2.5,K.h+8)}
+  for(const n of[0,mixDay,N]){if(K.X(n)>cut)break;const r=rowAt(n),on=n===mixDay;if(n===N&&!on&&N-mixDay<2&&W<520)continue;K.tops(n).forEach((o,j)=>tx(x,two(r[j]),K.X(n)+(n===N?3:0),o.y-7,{font:'mono',size:W<420?12:13.5,w:600,al:n===N?'right':'center',col:on?C.red:C.ink,halo:5}))}
+  const r=$('#chMixDay');r.style.marginLeft=K.X(1)-9+'px';r.style.width=K.X(N)-K.X(1)+18+'px'},()=>tween(1.5,k=>{mixIn=soft(k);mixB.draw()}));
+const BL=$('#chBlend');
+function blendRows(){const Q=PW[mixDay],r=rowAt(mixDay),top=Math.max(...a0);
+  BL.innerHTML=`<table class="bl"><thead><tr><th>today</th>${NAME.map(n=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${Q.map((q,i)=>`<tr><td class="wt" style="color:${SKY[i]===C.amber?blend(C.amber,C.ink,.42):SKY[i]}">${two(a0[i]/100)} ×</td>${q.map(v=>`<td><div style="background:${rgba(SKY[i],(.06+.6*Math.sqrt(v)*Math.sqrt(a0[i]/top)).toFixed(3))};opacity:${(.42+.58*Math.sqrt(a0[i]/top)).toFixed(2)}">${tidy(v,3)}</div></td>`).join('')}</tr>`).join('')}<tr class="end"><td>a<sup>(${mixDay})</sup> =</td>${r.map(v=>`<td>${tidy(v,3)}</td>`).join('')}</tr></tbody></table>`;
+  $('#chA0').innerHTML=tex(`a^{(0)}=\\begin{pmatrix}${a0.map(v=>two(v/100)).join('&')}\\end{pmatrix}`,1);$('#chPin').setAttribute('aria-valuetext',a0.map((v,i)=>v+'% '+NAME[i]).join(', '));$('#chMixDay').setAttribute('aria-valuetext','day '+mixDay);
+  $$('#chPre .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a0.join(',')))}
+function begin(a){const s=share(100,a.map(v=>Math.max(0,v)));if(s.join()===a0.join())return;a0=s;mixCloth=null;tri.draw();mixB.draw();blendRows()}
+{const pin=$('#chPin'),from=e=>{const r=tri.c.getBoundingClientRect(),b=T3(tri.W,tri.H).un(e.clientX-r.left,e.clientY-r.top).map(v=>Math.max(0,v));begin.stop&&begin.stop();mixIn=1;begin(b)};
+  pin.setAttribute('role','slider');pin.setAttribute('aria-valuemin',0);pin.setAttribute('aria-valuemax',100);pin.setAttribute('aria-valuenow',a0[0]);
+  pin.onpointerdown=e=>{e.preventDefault();pin.focus({preventScroll:true});pin.setPointerCapture(e.pointerId);pin.onpointermove=from;pin.onpointerup=pin.onpointercancel=()=>{pin.onpointermove=null;pin.setAttribute('aria-valuenow',a0[0])}};
+  tri.c.onclick=from;
+  pin.onkeydown=e=>{const m={ArrowUp:[1,-.5,-.5],ArrowDown:[-1,.5,.5],ArrowLeft:[0,1,-1],ArrowRight:[0,-1,1]}[e.key];if(!m)return;e.preventDefault();const k=e.shiftKey?10:2;begin(a0.map((v,i)=>clamp(v+m[i]*k,0,100)));pin.setAttribute('aria-valuenow',a0[0])};
+  $$('#chPre .btn').forEach(b=>b.onclick=()=>{const to=b.dataset.a.split(',').map(Number),was=[...a0];begin.stop&&begin.stop();mixIn=1;begin.stop=tween(.7,k=>begin(was.map((v,i)=>mix(v,to[i],io(k)))))});
+  $('#chMixDay').oninput=e=>{mixDay=+e.target.value;tri.draw();mixB.draw();blendRows()}}
+blendRows();
+
+/* ---------- no memory: one lane, three pasts, the same split ---------- */
+let lane=2,memIn=calm?1:0;
+const mem=board('#chMem',(x,W,H)=>{const tall=W<560,w=tall?W:(W-56)/3,h=tall?H/3:H,k=soft(memIn);
+  NAME.forEach((nm,s)=>{const X0=tall?0:s*(w+28),Y0=tall?s*h:0,c=Math.round(100*P[s][lane]),out=P[lane].map(p=>Math.round(c*p)),pit=tall?1.15:Math.min(2.3,h/165),top=tall?26:52,bot=tall?8:12,yn=yarn(SKY[s]);
+    const xa=X0+(tall?w*.335:0),xb=xa+(tall?w*.11:w*.17),xc=X0+w*(tall?.74:.57),mid=Y0+top+(h-top-bot)/2,rowsY=[0,1,2].map(j=>Y0+top+(h-top-bot)*(j+.5)/3);
+    tx(x,`began in ${nm}`,X0,Y0+(tall?mid-Y0-4:22),{font:'it',w:500,size:tall?17:22});tx(x,`${c} threads`,X0,Y0+(tall?mid-Y0+13:40),{font:'mono',size:tall?12:13,col:C.contour});
+    let q=0;x.lineWidth=pit*.8;out.forEach((n,j)=>{for(let i=0;i<n;i++,q++){const ya=mid+(q+.5-c/2)*pit,yb=rowsY[j]+(i+.5-n/2)*pit,m=(xc-xb)/2;x.strokeStyle=yn[shade(q)];x.beginPath();x.moveTo(xa,ya);x.lineTo(xb,ya);x.save();x.beginPath();x.rect(xa,Y0,(xc-xa+14)*k,h);x.clip();x.beginPath();x.moveTo(xa,ya);x.lineTo(xb,ya);x.bezierCurveTo(xb+m,ya,xc-m,yb,xc,yb);x.lineTo(xc+12,yb);x.stroke();x.restore()}});
+    P[lane].forEach((p,j)=>{const a=lin(memIn,.7,1);tx(x,Math.round(p*100)+'%',xc+20,rowsY[j]+(tall?2:4),{font:'serif',w:600,size:tall?18:25,a});tx(x,`${out[j]} to ${NAME[j]}`,xc+20,rowsY[j]+(tall?15:21),{font:'mono',size:tall?11:12.5,col:C.contour,a})})})},
+  ()=>tween(1.3,k=>{memIn=k;mem.draw()}));
+const memSay=()=>{const p=P[lane].map(v=>Math.round(v*100));$('#chMemSay').textContent=`These are all the ones in the ${NAME[lane]} lane on day 1. They began in three different places, but every colour splits the same way for day 2: ${p[0]}% to sun, ${p[1]}% to cloud and ${p[2]}% to rain.`;$$('#chLane .btn').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lane))};
+$$('#chLane .btn').forEach(b=>b.onclick=()=>{lane=+b.dataset.l;memSay();tween(.8,k=>{memIn=k;mem.draw()})});memSay();
+
+/* ---------- how fast it forgets ---------- */
+let gapIn=calm?1:0;
+const gapB=board('#chGap',(x,W,H)=>{const small=W<520,x0=small?40:46,x1=W-(small?48:148),y0=16,y1=H-34,X=n=>x0+(x1-x0)*n/N,Y=p=>y1-(y1-y0)*p,lim=gapIn*N;
+  [0,.25,.5,.75,1].forEach(p=>{x.strokeStyle=rgba(C.contour,p?.22:.7);x.lineWidth=1;x.beginPath();x.moveTo(x0,Y(p));x.lineTo(x1,Y(p));x.stroke();tx(x,p===0||p===1?String(p):p.toFixed(2),x0-7,Y(p)+4,{font:'mono',size:12,al:'right',col:C.contour})});
+  for(let n=0;n<=N;n++)tx(x,n?String(n):'today',X(n),y1+20,{font:'mono',size:12.5,al:'center',col:C.contour});
+  x.setLineDash([5,4]);x.strokeStyle=C.ink;x.beginPath();x.moveTo(x0,Y(.3));x.lineTo(x1+(small?4:8),Y(.3));x.stroke();x.setLineDash([]);
+  /* the gap between a sunny start and a rainy one, day by day */
+  const ga=small?['1','0.5','0.25','']:['1','0.5','0.25','0.125'];
+  for(let n=0;n<=5;n++){if(n>lim)break;const a=Y(PW[n][0][0]),b=Y(PW[n][2][0]);x.strokeStyle=C.ink;x.lineWidth=1.4;x.beginPath();x.moveTo(X(n)+8,a);x.lineTo(X(n)+8,b);if(b-a>9){x.moveTo(X(n)+4,a);x.lineTo(X(n)+12,a);x.moveTo(X(n)+4,b);x.lineTo(X(n)+12,b)}x.stroke();if(ga[n])tx(x,ga[n],X(n)+16,n<2?(a+b)/2+(n?(small?5:-14):-26):a-8,{font:'serif',w:600,size:small?16:20,halo:5})}
+  [1,0,2].forEach(i=>{x.strokeStyle=SKY[i];x.lineWidth=3;x.lineJoin='round';x.beginPath();for(let n=0;n<=N;n++){if(n>lim){const d=Math.floor(lim),f=lim-d;x.lineTo(X(lim),Y(mix(PW[d][i][0],PW[Math.min(N,d+1)][i][0],f)));break}x[n?'lineTo':'moveTo'](X(n),Y(PW[n][i][0]))}x.stroke();for(let n=0;n<=lim;n++){x.beginPath();x.arc(X(n),Y(PW[n][i][0]),4,0,7);x.fillStyle=SKY[i];x.fill()}});
+  tx(x,small?'0.30':'settles at 0.30',x1+(small?10:14),Y(.3)+5,{font:'it',w:500,size:small?16:18,a:lin(gapIn,.8,1)});
+  const L={font:'it',w:500,size:small?16:21,halo:5};tx(x,'sun',X(0)+(small?20:30),Y(.92),L);tx(x,'rain',X(1)+(small?6:14),Y(.1)+(small?17:18),L);tx(x,'cloud',X(1)-(small?4:10),Y(.3)-12,{...L,al:'right'})},
+  ()=>tween(2,k=>{gapIn=soft(k);gapB.draw()}));
+
+/* ---------- two chains that never forget ---------- */
+const ROUND=[[0,1,0],[0,0,1],[1,0,0]],TRAP=[[1,0,0],[.3,.4,.3],[0,0,1]];
+let roll=0,rollC=null,rollP=null,near=false;
+const roundB=board('#chRound',(x,W,H,B)=>{if(B.fresh||!rollC){B.fresh=false;const dx=Math.max(70,W/6.4),n=12;rollC=cloth(weave(ROUND,n,[40,40,40]),{x0:0,x1:n*dx,y0:4,h:H-8,gap:26,W:n*dx});rollP=keep(n*dx,H,B.d,g=>{g.lineWidth=rollC.pit*.78;for(const t of rollC.zed){g.strokeStyle=rollC.col(t);rollC.path(g,t,0,n)}for(let d=0;d<=n;d++)rollC.pins(g,d)});rollC.dx=dx}
+  const off=roll%(3*rollC.dx),e=W<500?44:60;x.save();x.beginPath();x.rect(e,0,W-e,H);x.clip();x.drawImage(rollP,e-off,0,12*rollC.dx,H);x.restore();rollC.tops(0).forEach((o,j)=>tx(x,NAME[j],0,o.y+o.h/2+5,{font:'it',w:500,size:W<500?16:20}))});
+new IntersectionObserver(es=>es.forEach(e=>{near=e.isIntersecting;if(near&&!calm)run(turn)}),{threshold:.1}).observe(roundB.c);
+function turn(dt){if(!near||root.hidden)return false;roll+=dt*26;roundB.draw()}
+let trapC=null,trapP=null,trapIn=calm?1:0;
+const trapB=board('#chTrap',(x,W,H,B)=>{if(B.fresh||!trapC){B.fresh=false;trapC=cloth(weave(TRAP,N,[40,40,40]),{x0:W<500?46:64,x1:W-(W<500?30:44),y0:24,h:H-28,gap:26,W});trapP=keep(W,H,B.d,trapC.all)}
+  x.save();x.beginPath();x.rect(0,0,W*trapIn,H);x.clip();x.drawImage(trapP,0,0,W,H);x.restore();trapC.tops(0).forEach((o,j)=>tx(x,NAME[j],0,o.y-7,{font:'it',w:500,size:W<500?16:20}))},()=>tween(1.6,k=>{trapIn=soft(k);trapB.draw()}));
+
+/* ---------- the gambler ---------- */
+const POT=6,FATE=[C.contour,C.amber,C.teal];let gj=3,gp=.5,gn=31,gam=null,gamIn=calm?1:0;
+const purse=p=>Array.from({length:POT+1},(_,i)=>Array.from({length:POT+1},(_,j)=>i===0||i===POT?+(i===j):j===i+1?p:j===i-1?1-p:0));
+let GP=powers(purse(gp),30),GL=null;const limit=M=>{let L=M;for(let i=0;i<13;i++)L=times(L,L);return L};GL=limit(purse(gp));
+/* a hundred games: at every amount, the share that wins is p to the nearest whole thread, carrying the remainder forward */
+function games(n){let z=9;const rnd=()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const T=Array.from({length:100},()=>({p:[gj]})),carry=Array(POT+1).fill(.5);
+  for(let d=0;d<n;d++){const at=Array.from({length:POT+1},()=>[]);T.forEach(t=>at[t.p[d]].push(t));at.forEach((g,k)=>{if(!k||k===POT){g.forEach(t=>t.p.push(k));return}const w=g.length*gp+carry[k],up=Math.min(g.length,Math.floor(w));carry[k]=w-up;g.map(t=>[rnd(),t]).sort((a,b)=>a[0]-b[0]).forEach(([,t],q)=>t.p.push(q<up?k+1:k-1))})}
+  T.forEach(t=>t.g=t.p[n]===POT?2:t.p[n]?1:0);return T}
+const gamB=board('#chGam',(x,W,H,B)=>{const small=W<560,n=small?20:30;
+  if(B.fresh||!gam){B.fresh=false;const T=games(n),x0=small?34:46,x1=W-(small?6:12),pit=small?.72:.95,m=pit*100*.5+(small?20:26),step=(H-2*m)/POT,X=d=>x0+(x1-x0)*d/n,ly=k=>m+(POT-k)*step;
+    /* within a lane, threads keep company with those going the same way */
+    const Yt=T.map(()=>[]);for(let d=0;d<=n;d++)for(let k=0;k<=POT;k++){const g=T.map((_,i)=>i).filter(i=>T[i].p[d]===k).sort((a,b)=>{const f=i=>-(T[i].p[Math.min(n,d+1)]+T[i].p[Math.max(0,d-1)]);return f(a)-f(b)||T[b].g-T[a].g||(d?Yt[a][d-1]-Yt[b][d-1]:a-b)});
+      const c=g.length,o=k===POT?-Math.max(0,c*pit/2-step*.22):k===0?Math.max(0,c*pit/2-step*.22):0;g.forEach((i,q)=>Yt[i][d]=ly(k)+o+(q+.5-c/2)*pit)}
+    const yn=FATE.map(yarn);gam={T,X,ly,n,x0,x1,step,pic:keep(W,H,B.d,g=>{g.lineWidth=pit*.86;T.map((_,i)=>i).sort((a,b)=>a*37%100-b*37%100).forEach(i=>{const y=Yt[i];g.strokeStyle=yn[T[i].g][shade(i)];g.beginPath();g.moveTo(X(0)-(small?8:12),y[0]);g.lineTo(X(0),y[0]);for(let d=0;d<n;d++){const p=X(d),q=X(d+1),k=(q-p)/2;g.bezierCurveTo(p+k,y[d],q-k,y[d+1],q,y[d+1])}g.lineTo(W,y[n]);g.stroke()})})}}
+  const G=gam,f=small?13:15,at=Math.min(gn,G.n),cut=gn>G.n?W:G.X(at),lim=gamIn<1?G.x0+(W-G.x0)*gamIn:cut;
+  for(let k=0;k<=POT;k++){x.strokeStyle=rgba(C.contour,k%POT?.2:.55);x.lineWidth=1;x.beginPath();x.moveTo(G.x0-10,G.ly(k));x.lineTo(W,G.ly(k));x.stroke()}
+  x.globalAlpha=.09;x.drawImage(G.pic,0,0,W,H);x.globalAlpha=1;x.save();x.beginPath();x.rect(0,0,lim,H);x.clip();x.drawImage(G.pic,0,0,W,H);x.restore();
+  for(let k=0;k<=POT;k++)tx(x,'£'+k,G.x0-(small?14:19),G.ly(k)+5,{font:'mono',size:f,w:k===gj?600:400,al:'right',col:k===gj?C.red:C.ink,halo:4});
+  if(gn<=G.n&&gamIn>=1){x.fillStyle=C.red;x.fillRect(cut-1.25,8,2.5,H-16)}
+  const e=lin(gamIn,.75,1),L={font:'it',w:500,size:small?16:20,al:'right',halo:5};tx(x,'leaves with the pot',W-4,small?15:20,{...L,a:e});tx(x,'ruined',W-4,H-(small?4:8),{...L,a:e});
+  if(T0(G)>0&&gn>G.n)tx(x,`${T0(G)} still playing`,W-4,G.ly(3)-G.step*.5+5,{...L,size:small?14:17,col:C.contour,a:e})},()=>tween(2.2,k=>{gamIn=k;gamB.draw()}));
+const T0=G=>G.T.filter(t=>t.g===1).length;
+const pounds=Array.from({length:POT+1},(_,k)=>'£'+k),GM=Grid($('#chGamM'),'big',{rows:pounds,cols:pounds,inks:(i,j)=>j===0?C.contour:j===POT?C.teal:C.amber});
+function gambler(){const inf=gn>30,Q=inf?GL:GP[gn],r=Q[gj],pc=v=>v>0&&v<.005?'under 1%':Math.round(v*100)+'%';GM.title(power(inf?'∞':gn),inf?'in the end':gn===1?'after 1 bet':`after ${gn} bets`);for(let i=0;i<=POT;i++)for(let j=0;j<=POT;j++)GM.put(i,j,Q[i][j]<1e-9?0:Q[i][j],Q[i][j]<1e-9?'·':two(Q[i][j]));
+  if(GM.f.offsetWidth){GM.measure();GM.ring(gj,0,gj,POT)}const play=1-r[0]-r[POT];
+  $('#chGamSay').textContent=inf?`Starting with £${gj}, he's ruined with chance ${two(r[0])} and leaves with the pot with chance ${two(r[POT])}. The whole £0 column is the ruin probability θ from the bench, for every starting amount.`:`Starting with £${gj}, after ${gn} bet${gn===1?'':'s'} he's ruined with chance ${two(r[0])}, has won the pot with chance ${two(r[POT])}, and is still playing with chance ${two(play)}.`;
+  $('#chGjO').textContent='£'+gj;$('#chGpO').textContent=gp.toFixed(2);$('#chGnO').textContent=inf?'∞':gn;$('#chGn').setAttribute('aria-valuetext',inf?'for ever':gn+' bets')}
+$('#chGj').oninput=e=>{gj=+e.target.value;gam=null;gamIn=1;gamB.draw();gambler()};
+$('#chGp').oninput=e=>{gp=+e.target.value;GP=powers(purse(gp),30);GL=limit(purse(gp));gam=null;gamIn=1;gamB.draw();gambler()};
+$('#chGn').oninput=e=>{gn=+e.target.value;gamIn=1;gamB.draw();gambler()};
+gambler();new ResizeObserver(gambler).observe(GM.f);
+const watch=new ResizeObserver(()=>layout());watch.observe(cv);
+if(document.fonts)Promise.all(['italic 500 20px "Fraunces Italic"','560 20px Fraunces','500 14px "IBM Plex Mono"','600 14px "IBM Plex Mono"','14px "Public Sans"'].map(x=>document.fonts.load(x,'sun day 0123'))).then(()=>layout(),()=>layout());
+const eye=new IntersectionObserver(es=>{if(!seen&&es.some(e=>e.isIntersecting)){seen=true;if(!calm)overture()}},{threshold:.5});eye.observe(cv);
+if(calm)v=N+END;
+window.__chainShow=shown=>{if(shown){layout();boards.forEach(b=>b.size());if(live.size&&!raf){last=performance.now();raf=requestAnimationFrame(beat)}}else if(on){halt();opening=null}};
+if(!root.hidden)window.__chainShow(true);
 })();
 </script>
 </body>
